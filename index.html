@@ -1,0 +1,4332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>测绘252班 · 班委协同课堂考勤系统</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --full: #059669;
+      --full-bg: #ecfdf5;
+      --full-border: #34d399;
+      --partial: #d97706;
+      --partial-bg: #fffbeb;
+      --partial-border: #fbbf24;
+      --absent: #dc2626;
+      --absent-bg: #fef2f2;
+      --absent-border: #fca5a5;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      transition: all 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.16);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.8);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .sync-pill.online { background: rgba(16, 185, 129, 0.25); border-color: rgba(52, 211, 153, 0.5); }
+    .sync-pill.syncing { background: rgba(245, 158, 11, 0.28); border-color: rgba(251, 191, 36, 0.5); }
+    .sync-pill.offline { background: rgba(239, 68, 68, 0.28); border-color: rgba(252, 165, 165, 0.5); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-tabs {
+      display: flex;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .nav-tab {
+      background: transparent;
+      color: rgba(255, 255, 255, 0.85);
+      padding: 7px 14px;
+      font-weight: 600;
+      font-size: 13px;
+      border-radius: 7px;
+    }
+
+    .nav-tab:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    .nav-tab.active {
+      background: #ffffff;
+      color: #1e3a8a;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-header {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .btn-header:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .btn-excel-top {
+      background: #10b981;
+      color: #ffffff;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
+    }
+
+    .btn-excel-top:hover {
+      background: #059669;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    /* 日期与课程选择栏 */
+    .date-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .date-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .date-input {
+      padding: 7px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .week-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .week-badge.warn {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .btn {
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--full);
+      color: #ffffff;
+    }
+
+    .btn-success:hover {
+      background: #047857;
+    }
+
+    .btn-danger-outline {
+      background: #ffffff;
+      border: 1px solid #fecaca;
+      color: var(--absent);
+    }
+
+    .btn-danger-outline:hover {
+      background: var(--absent-bg);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .course-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .course-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+    }
+
+    .course-card {
+      text-align: left;
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .course-card:hover {
+      border-color: #93c5fd;
+      background: #f8fbff;
+    }
+
+    .course-card.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.14);
+    }
+
+    .course-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .course-slot {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .course-status-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: var(--text-secondary);
+    }
+
+    .course-status-pill.recorded {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .course-status-pill.out-week {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .course-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .course-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .course-tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .course-sections-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: #334155;
+      background: rgba(148, 163, 184, 0.18);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .course-duty-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: #1e40af;
+      background: #dbeafe;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .empty-course-box {
+      padding: 28px 16px;
+      text-align: center;
+      background: var(--surface-soft);
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      color: var(--text-muted);
+    }
+
+    /* 实时统计条 */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 820px) {
+      .stats-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .stats-bar .stat-card:last-child {
+        grid-column: span 2;
+      }
+    }
+
+    .stat-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stat-card.full .stat-value { color: var(--full); }
+    .stat-card.partial .stat-value { color: var(--partial); }
+    .stat-card.absent .stat-value { color: var(--absent); }
+    .stat-card.rate .stat-value { color: var(--primary); }
+
+    /* 批量操作与小节操作 */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-batch-btn {
+      background: #ffffff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 6px;
+    }
+
+    .section-batch-btn:hover {
+      background: #eff6ff;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .filter-pill {
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .filter-pill.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .search-input {
+      padding: 6px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      background: #ffffff;
+      min-width: 180px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .hint-strip {
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: #eff6ff;
+      border: 1px solid #dbeafe;
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* 学生考勤卡片网格 */
+    .student-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 1024px) {
+      .student-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .student-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .student-card {
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.14s ease;
+      position: relative;
+    }
+
+    .student-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .student-card.state-full {
+      background: var(--full-bg);
+      border-color: var(--full-border);
+    }
+
+    .student-card.state-partial {
+      background: var(--partial-bg);
+      border-color: var(--partial-border);
+    }
+
+    .student-card.state-absent {
+      background: #ffffff;
+      border-color: var(--border);
+    }
+
+    .student-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .student-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .student-index {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      min-width: 18px;
+    }
+
+    .student-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .status-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .status-tag.full {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .status-tag.partial {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .status-tag.absent {
+      background: #f1f5f9;
+      color: #64748b;
+    }
+
+    .student-id {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .student-note-badge {
+      font-size: 11px;
+      background: #e0e7ff;
+      color: #3730a3;
+      padding: 1px 6px;
+      border-radius: 4px;
+      max-width: 140px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .student-op-badge {
+      font-size: 10px;
+      color: var(--text-muted);
+      background: rgba(148, 163, 184, 0.14);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .student-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .sec-chips {
+      display: flex;
+      gap: 4px;
+    }
+
+    .sec-chip {
+      min-width: 34px;
+      height: 32px;
+      padding: 0 7px;
+      border-radius: 7px;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sec-chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .sec-chip.checked {
+      background: var(--full);
+      border-color: var(--full);
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(5, 150, 105, 0.28);
+    }
+
+    .note-btn {
+      width: 28px;
+      height: 32px;
+      border-radius: 7px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .note-btn:hover {
+      background: rgba(15, 23, 42, 0.06);
+      color: var(--text);
+    }
+
+    .note-btn.has-note {
+      color: #4f46e5;
+      background: #eef2ff;
+      border-color: #c7d2fe;
+    }
+
+    /* 协同动态面板 */
+    .audit-details summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .audit-list {
+      margin-top: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .audit-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      padding: 6px 10px;
+      background: var(--surface-soft);
+      border-radius: 7px;
+      border: 1px solid var(--border);
+    }
+
+    /* 历史记录视图 */
+    .history-layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .history-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .calendar-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .cal-weekdays, .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .cal-weekdays div {
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 4px 0;
+      font-weight: 600;
+    }
+
+    .cal-day {
+      height: 38px;
+      border-radius: 8px;
+      background: transparent;
+      border: 1px solid transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      position: relative;
+    }
+
+    .cal-day:hover {
+      background: var(--surface-soft);
+    }
+
+    .cal-day.other-month {
+      color: #cbd5e1;
+    }
+
+    .cal-day.has-record {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #a7f3d0;
+    }
+
+    .cal-day.selected {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .cal-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+      margin-top: 1px;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .history-date-group {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .history-date-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .history-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      margin-top: 8px;
+    }
+
+    .history-item-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .history-item-title {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .history-item-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .history-item-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .mini-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .mini-badge.full { background: #d1fae5; color: #065f46; }
+    .mini-badge.partial { background: #fef3c7; color: #92400e; }
+    .mini-badge.absent { background: #fee2e2; color: #991b1b; }
+
+    /* 统计与表格 */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .field input, .field select, .field textarea {
+      padding: 7px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    tr:hover td {
+      background: #f8fafc;
+    }
+
+    td.text-left {
+      text-align: left;
+    }
+
+    .rate-pill {
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+
+    .rate-high { background: #dcfce7; color: #166534; }
+    .rate-mid { background: #fef3c7; color: #92400e; }
+    .rate-low { background: #fee2e2; color: #991b1b; }
+
+    /* 弹窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #ffffff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      padding: 18px 20px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .modal-close {
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 20px;
+      line-height: 1;
+      padding: 4px 8px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .quick-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .quick-tag {
+      background: var(--surface-soft);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .quick-tag:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .settings-block {
+      padding: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+
+    .settings-block h4 {
+      margin: 0 0 8px;
+      font-size: 14px;
+    }
+
+    .duty-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 560px) {
+      .duty-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .duty-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      border-radius: 7px;
+      font-size: 12px;
+    }
+
+    .duty-row input {
+      width: 96px;
+      padding: 4px 6px;
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      font-size: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">测252</div>
+        <div>
+          <h1 class="brand-title">测绘252班 · 班委协同考勤系统</h1>
+          <div class="brand-sub">
+            <span>山东建筑大学 · 测绘地理信息学院 · 30人</span>
+            <button type="button" class="sync-pill" id="syncStatusPill" title="点击立即同步或查看云端配置">⚪ 本地单机模式</button>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <nav class="nav-tabs" aria-label="主功能导航">
+          <button class="nav-tab active" data-tab="rollcall">课堂点名</button>
+          <button class="nav-tab" data-tab="history">历史记录</button>
+          <button class="nav-tab" data-tab="stats">统计与导出</button>
+        </nav>
+        <button class="btn-header" id="openIdentityBtn" title="切换班委身份或登录云端">👤 <span id="operatorBadgeText">班委身份</span></button>
+        <button class="btn-header" id="openSettingsBtn" title="云端连接、排班、备份与名单管理">⚙️ 设置/协同</button>
+        <button class="btn-excel-top" id="quickExportTodayBtn" title="导出全部记录为 Excel">📥 导出Excel</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 视图1：课堂点名 -->
+    <section id="view-rollcall" class="view-section active">
+      <div class="panel">
+        <div class="date-bar">
+          <div class="date-controls">
+            <button class="btn btn-outline btn-sm" id="prevDayBtn">◀ 前一天</button>
+            <input type="date" id="rollDateInput" class="date-input" />
+            <button class="btn btn-outline btn-sm" id="todayBtn">今天</button>
+            <button class="btn btn-outline btn-sm" id="nextDayBtn">后一天 ▶</button>
+            <span class="week-badge" id="weekBadge">计算中...</span>
+          </div>
+          <div class="date-controls">
+            <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--text-secondary);cursor:pointer;">
+              <input type="checkbox" id="showAllWeekCoursesChk" />
+              显示当天全部周次课程
+            </label>
+            <button class="btn btn-outline btn-sm" id="openAddCourseModalBtn">+ 添加临时/补课/实习</button>
+          </div>
+        </div>
+
+        <div class="course-header-row">
+          <div style="font-weight:700;font-size:14px;">选择要考勤的课程（支持多人同课按小节协同勾选）</div>
+          <div id="activeCourseHint" style="font-size:12px;color:var(--text-muted);"></div>
+        </div>
+        <div id="courseCardsContainer" class="course-cards"></div>
+      </div>
+
+      <div id="rollcallWorkArea" class="panel" style="display:none;">
+        <div class="stats-bar" id="liveStatsBar"></div>
+
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <button class="btn btn-success btn-sm" id="markAllPresentBtn">✓ 一键全员全勤</button>
+            <button class="btn btn-danger-outline btn-sm" id="clearCourseBtn">✕ 清空本课</button>
+            <span style="color:var(--border-strong);">|</span>
+            <span style="font-size:12px;font-weight:600;color:var(--text-secondary);">按小节整班勾选：</span>
+            <div id="sectionBatchBtns" class="toolbar-group"></div>
+          </div>
+          <div class="toolbar-group">
+            <button class="btn btn-outline btn-sm" id="manualSyncNowBtn" style="display:none;">🔄 立即同步</button>
+            <button class="btn btn-outline btn-sm" id="saveVersionBtn" title="为本节课手动保存一个历史版本快照">💾 存版本</button>
+            <button class="btn btn-outline btn-sm" id="openCourseVersionsBtn" title="查看本节课历史版本并支持一键回滚">🕒 历史版本</button>
+            <button class="btn btn-outline btn-sm" id="exportSingleCourseBtn">📊 导出本课Excel</button>
+          </div>
+        </div>
+
+        <div class="toolbar" style="background:#ffffff;">
+          <div class="filter-pills" id="statusFilterPills">
+            <button class="filter-pill active" data-filter="all">全部 (30)</button>
+            <button class="filter-pill" data-filter="full">全勤 (0)</button>
+            <button class="filter-pill" data-filter="partial">部分出勤/缺小节 (0)</button>
+            <button class="filter-pill" data-filter="absent">未考勤 (0)</button>
+          </div>
+          <input type="text" id="studentSearchInput" class="search-input" placeholder="搜索姓名或学号..." />
+        </div>
+
+        <div class="hint-strip">
+          <span>💡 <strong>协同小贴士</strong>：点击学生卡片主体 = 切换全勤/未到；点击右侧 <strong>[03][04][05]小节按钮</strong> = 独立按小节同步，两位班委同时点同一人的不同小节互不覆盖！</span>
+          <span id="lastSavedHint" style="color:var(--full);font-weight:600;">自动保存已开启</span>
+        </div>
+
+        <div id="studentGrid" class="student-grid"></div>
+      </div>
+
+      <!-- 班委协同动态面板 -->
+      <div class="panel" id="auditPanel">
+        <details class="audit-details" id="auditDetails">
+          <summary>
+            <span>👥 班委协同动态与操作留痕（<span id="auditCountSpan">0</span> 条）</span>
+            <span style="font-size:12px;color:var(--text-muted);font-weight:500;">点击展开 / 收起</span>
+          </summary>
+          <div class="audit-list" id="auditLogList"></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 视图2：历史记录 -->
+    <section id="view-history" class="view-section">
+      <div class="history-layout">
+        <div class="calendar-box">
+          <div class="cal-header">
+            <button class="btn btn-outline btn-sm" id="calPrevMonthBtn">◀</button>
+            <span id="calMonthLabel">2026年11月</span>
+            <button class="btn btn-outline btn-sm" id="calNextMonthBtn">▶</button>
+          </div>
+          <div class="cal-weekdays">
+            <div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div><div>日</div>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+          <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text-muted);">
+            <span>绿色日期表示有考勤记录</span>
+            <button class="btn btn-outline btn-sm" id="clearHistoryDateFilterBtn">查看全部日期</button>
+          </div>
+          <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
+            <button class="btn btn-outline btn-sm" id="openRecycleBinBtn" style="width:100%;justify-content:center;">♻️ 历史版本与误删回收站</button>
+          </div>
+        </div>
+
+        <div class="history-list" id="historyListContainer"></div>
+      </div>
+    </section>
+
+    <!-- 视图3：统计与导出 -->
+    <section id="view-stats" class="view-section">
+      <div class="panel">
+        <div class="filter-bar">
+          <div class="field">
+            <label for="statsStartDate">开始日期</label>
+            <input type="date" id="statsStartDate" />
+          </div>
+          <div class="field">
+            <label for="statsEndDate">结束日期</label>
+            <input type="date" id="statsEndDate" />
+          </div>
+          <div class="field">
+            <label for="statsCourseFilter">课程筛选</label>
+            <select id="statsCourseFilter">
+              <option value="ALL">全部课程</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="statsSortBy">排序方式</label>
+            <select id="statsSortBy">
+              <option value="id">按学号排序</option>
+              <option value="rateAsc">按出勤率从低到高</option>
+              <option value="rateDesc">按出勤率从高到低</option>
+              <option value="absentDesc">按缺席小节从多到少</option>
+            </select>
+          </div>
+          <button class="btn btn-outline" id="resetStatsFilterBtn">重置筛选</button>
+          <button class="btn btn-success" id="exportFilteredExcelBtn">📥 导出当前范围 Excel (.xlsx)</button>
+          <button class="btn btn-primary" id="exportAllExcelBtn">📦 导出全部历史 Excel (.xlsx)</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div id="statsSummaryMeta" style="margin-bottom:10px;font-size:13px;color:var(--text-secondary);font-weight:600;"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>序号</th>
+                <th>学号</th>
+                <th>姓名</th>
+                <th>统计课次</th>
+                <th>全勤次数</th>
+                <th>部分出勤</th>
+                <th>全缺勤</th>
+                <th>应到小节</th>
+                <th>实到小节</th>
+                <th>缺席小节</th>
+                <th>小节出勤率</th>
+                <th>请假 / 备注记录</th>
+              </tr>
+            </thead>
+            <tbody id="statsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 弹窗1：班委登录 / 身份设置 -->
+  <div class="modal-backdrop" id="identityModal">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-header">
+        <h3 class="modal-title">班委身份与协同口令登录</h3>
+        <button class="modal-close" data-close="identityModal">&times;</button>
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label for="opRoleTitleInput">你的职务</label>
+        <select id="opRoleTitleInput">
+          <option value="班长">班长</option>
+          <option value="学习委员">学习委员</option>
+          <option value="纪检委员">纪检委员</option>
+          <option value="团支书">团支书</option>
+          <option value="副班长">副班长</option>
+          <option value="生活委员">生活委员</option>
+          <option value="班委">其他班委</option>
+        </select>
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label for="opNameInput">你的姓名（将记录在考勤留痕与 Excel 中）</label>
+        <input type="text" id="opNameInput" placeholder="例如：任飞龙" />
+      </div>
+      <div id="cloudPinFieldWrap" class="field" style="margin-bottom:10px;display:none;">
+        <label for="opPinInput">班委协同口令（班长管理员口令或普通班委口令）</label>
+        <input type="password" id="opPinInput" placeholder="请输入协同口令" />
+        <span style="font-size:11px;color:var(--text-muted);">已连接云端数据库，验证口令后即可实时同步。</span>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" id="switchToLocalBtn" style="margin-right:auto;display:none;">切回本地单机模式</button>
+        <button class="btn btn-outline" data-close="identityModal">取消</button>
+        <button class="btn btn-primary" id="saveIdentityBtn">确认进入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗2：学生备注 -->
+  <div class="modal-backdrop" id="noteModal">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="noteModalTitle">考勤备注</h3>
+        <button class="modal-close" data-close="noteModal">&times;</button>
+      </div>
+      <div class="quick-tags" id="quickNoteTags">
+        <button class="quick-tag" data-note="迟到">迟到</button>
+        <button class="quick-tag" data-note="早退">早退</button>
+        <button class="quick-tag" data-note="中途离开">中途离开</button>
+        <button class="quick-tag" data-note="事假">事假</button>
+        <button class="quick-tag" data-note="病假">病假</button>
+        <button class="quick-tag" data-note="公假">公假</button>
+        <button class="quick-tag" data-note="">清空备注</button>
+      </div>
+      <div class="field">
+        <label for="noteInput">自定义备注内容</label>
+        <input type="text" id="noteInput" placeholder="例如：第3节迟到、事假已批等" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" data-close="noteModal">取消</button>
+        <button class="btn btn-primary" id="saveNoteBtn">保存备注</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗3：添加临时/补课/实习考勤 -->
+  <div class="modal-backdrop" id="addCourseModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">添加临时考勤 / 补课 / 实习</h3>
+        <button class="modal-close" data-close="addCourseModal">&times;</button>
+      </div>
+      <div style="margin-bottom:12px;">
+        <button class="btn btn-outline btn-sm" id="fillPracticePresetBtn">⚡ 一键填入：数字地形测量学2实习（17-18周）</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field" style="grid-column:span 2;">
+          <label for="customCourseName">课程或活动名称</label>
+          <input type="text" id="customCourseName" placeholder="例如：数字地形测量学2实习 / 班会 / 补课" />
+        </div>
+        <div class="field">
+          <label for="customBigSlot">时段 / 大节</label>
+          <input type="text" id="customBigSlot" value="临时考勤" />
+        </div>
+        <div class="field">
+          <label for="customTime">时间范围</label>
+          <input type="text" id="customTime" value="09:40-12:05" />
+        </div>
+        <div class="field">
+          <label for="customTeacher">授课教师</label>
+          <input type="text" id="customTeacher" placeholder="选填" />
+        </div>
+        <div class="field">
+          <label for="customRoom">地点</label>
+          <input type="text" id="customRoom" placeholder="选填" />
+        </div>
+        <div class="field" style="grid-column:span 2;">
+          <label for="customSections">小节列表（用英文逗号隔开，例如 03,04,05 或 上午,下午）</label>
+          <input type="text" id="customSections" value="01,02" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" data-close="addCourseModal">取消</button>
+        <button class="btn btn-primary" id="saveCustomCourseBtn">创建并开始点名</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗4：设置、云端协同配置、排班与备份 -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">云端协同配置 · 班委排班 · 备份管理</h3>
+        <button class="modal-close" data-close="settingsModal">&times;</button>
+      </div>
+
+      <div class="settings-block" style="background:#eff6ff;border-color:#bfdbfe;">
+        <h4>☁️ 1. 云端多人实时协同（Supabase）</h4>
+        <div style="display:grid;grid-template-columns:1fr;gap:8px;">
+          <div class="field">
+            <label for="cloudUrlInput">Supabase Project URL（例如 https://xxxx.supabase.co）</label>
+            <input type="text" id="cloudUrlInput" placeholder="https://your-project.supabase.co" />
+          </div>
+          <div class="field">
+            <label for="cloudAnonKeyInput">Supabase Anon Public Key</label>
+            <input type="text" id="cloudAnonKeyInput" placeholder="eyJhbGciOi..." />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="field">
+              <label for="cloudPinInput">当前口令（默认管理员 252888 / 班委 252666）</label>
+              <input type="password" id="cloudPinInput" placeholder="输入口令" />
+            </div>
+            <div class="field">
+              <label for="cloudRoleModeSelect">运行模式</label>
+              <select id="cloudRoleModeSelect">
+                <option value="cloud">云端多人实时协同</option>
+                <option value="local">仅本地单机保存</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
+            <button class="btn btn-primary btn-sm" id="connectCloudBtn">🔌 测试并连接云端</button>
+            <button class="btn btn-outline btn-sm" id="copyInviteLinkBtn">🔗 复制班委邀请链接</button>
+            <button class="btn btn-outline btn-sm" id="uploadLocalToCloudBtn" style="display:none;">⬆️ 上传本地记录到云端</button>
+          </div>
+          <div style="font-size:11px;color:var(--text-secondary);">
+            注：邀请链接仅包含服务器地址与公开 Key（不含口令），发到班委群后需配合你口头告知的“班委口令”登录，既方便又安全。详细开通步骤见项目中的 <code>DEPLOY_GUIDE.md</code>。
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-block" id="pinManageBlock" style="display:none;">
+        <h4>🔐 2. 修改管理员与班委口令（仅班长管理员）</h4>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;">
+          <div class="field">
+            <label for="newAdminPinInput">新管理员口令</label>
+            <input type="text" id="newAdminPinInput" placeholder="如 252888" style="width:140px;" />
+          </div>
+          <div class="field">
+            <label for="newMemberPinInput">新班委口令</label>
+            <input type="text" id="newMemberPinInput" placeholder="如 252666" style="width:140px;" />
+          </div>
+          <button class="btn btn-primary btn-sm" id="saveNewPinsBtn">更新口令</button>
+        </div>
+      </div>
+
+      <div class="settings-block">
+        <h4>🗓️ 3. 教学周校准（第1周周一日期）</h4>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;">
+          <div class="field">
+            <label for="termStartInput">第1周周一日期</label>
+            <input type="date" id="termStartInput" />
+          </div>
+          <div class="field">
+            <label for="quickCurrentWeekSelect">或直接选“今天是第几周”</label>
+            <select id="quickCurrentWeekSelect">
+              <option value="">-- 选择反推 --</option>
+            </select>
+          </div>
+          <button class="btn btn-primary btn-sm" id="saveTermStartBtn">保存周次</button>
+        </div>
+      </div>
+
+      <div class="settings-block">
+        <h4>👥 4. 班委值班排班表（显示在课程卡片上）</h4>
+        <div id="dutyRosterEditor" class="duty-grid"></div>
+        <div style="margin-top:8px;text-align:right;">
+          <button class="btn btn-primary btn-sm" id="saveDutyRosterBtn">保存排班分工</button>
+        </div>
+      </div>
+
+      <div class="settings-block">
+        <h4>💾 5. 数据备份与恢复</h4>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <button class="btn btn-outline btn-sm" id="exportJsonBackupBtn">📤 导出 JSON 备份</button>
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+            📥 导入 JSON 恢复
+            <input type="file" id="importJsonInput" accept=".json" style="display:none;" />
+          </label>
+        </div>
+      </div>
+
+      <div class="settings-block">
+        <h4>📋 6. 班级名单管理（当前 <span id="studentCountLabel">30</span> 人）</h4>
+        <div class="field">
+          <label for="bulkStudentsTextarea">每行一位学生，格式：学号,姓名</label>
+          <textarea id="bulkStudentsTextarea" rows="6" style="font-family:monospace;font-size:12px;"></textarea>
+        </div>
+        <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <button class="btn btn-outline btn-sm" id="resetDefaultStudentsBtn">恢复测绘252默认30人名单</button>
+          <button class="btn btn-primary btn-sm" id="saveStudentsListBtn">保存名单</button>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-outline" data-close="settingsModal">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗5：历史版本与误删回收站 -->
+  <div class="modal-backdrop" id="versionsModal">
+    <div class="modal" style="max-width:680px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="versionsModalTitle">🕒 考勤历史版本与误删回收站</h3>
+        <button class="modal-close" data-close="versionsModal">&times;</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+        <div class="filter-pills" id="versionsScopePills">
+          <button type="button" class="filter-pill active" data-vscope="course">仅看当前课程</button>
+          <button type="button" class="filter-pill" data-vscope="all">全班最近版本 &amp; 回收站</button>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="modalSaveVersionNowBtn">💾 为当前课存一版</button>
+      </div>
+      <div id="versionsListBody" style="display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow-y:auto;"></div>
+      <div class="modal-footer">
+        <span style="font-size:12px;color:var(--text-muted);margin-right:auto;">提示：恢复任意版本前，系统会自动为当前状态再存一份备份，可放心回滚。</span>
+        <button class="btn btn-outline" data-close="versionsModal">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "cehui252_attendance_v1";
+      const CLOUD_CFG_KEY = "cehui252_cloud_cfg_v1";
+      const PENDING_OPS_KEY = "cehui252_pending_ops_v1";
+      const PRESET_CLOUD_URL = "https://fkrbabmbiblysmkdjkxq.supabase.co";
+      const PRESET_CLOUD_KEY = "sb_publishable_6veXQme4_lY-CxMuP3Ndhw_fQDgNCv6";
+      const WEEKDAY_NAMES = ["", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日"];
+      const WEEKDAY_SHORT = ["", "周一", "周二", "周三", "周四", "周五", "周六", "周日"];
+
+      const DEFAULT_STUDENTS = [
+        { id: "202516101036", name: "刘奕杉" },
+        { id: "202516101037", name: "苏晓优" },
+        { id: "202516101038", name: "谭月怡" },
+        { id: "202516101039", name: "陈妍" },
+        { id: "202516101040", name: "毛亚坤" },
+        { id: "202516101041", name: "姜清香" },
+        { id: "202516101042", name: "赵继欢" },
+        { id: "202516101043", name: "张辰百荷" },
+        { id: "202516101044", name: "魏暖暖" },
+        { id: "202516101045", name: "宁晓钰" },
+        { id: "202516101046", name: "黄庆雨" },
+        { id: "202516101047", name: "李思宇" },
+        { id: "202516101048", name: "白鑫群" },
+        { id: "202516101049", name: "杨恺" },
+        { id: "202516101050", name: "薛童文" },
+        { id: "202516101052", name: "张慧良" },
+        { id: "202516101053", name: "秦俊杰" },
+        { id: "202516101054", name: "刘孟盈" },
+        { id: "202516101057", name: "孙家琦" },
+        { id: "202516101059", name: "蔡嘉兴" },
+        { id: "202516101061", name: "刘畅" },
+        { id: "202516101062", name: "姚思远" },
+        { id: "202516101063", name: "薛可寒" },
+        { id: "202516101064", name: "任飞龙" },
+        { id: "202516101065", name: "刘桐池" },
+        { id: "202516101066", name: "王耀森" },
+        { id: "202516101068", name: "董瑞" },
+        { id: "202516101069", name: "常福浩" },
+        { id: "202516101070", name: "周宇翰" },
+        { id: "202216101082", name: "张雨强" }
+      ];
+
+      const DEFAULT_SCHEDULE = [
+        { id: "mon-1", weekday: 1, bigSlot: "第一大节", time: "07:50-09:25", name: "工程制图与识图C", teacher: "刘哲,王瑞睿", startWeek: 1, endWeek: 16, room: "博文馆108[媒159]", sections: ["01", "02"] },
+        { id: "mon-2", weekday: 1, bigSlot: "第二大节", time: "09:40-12:05", name: "C语言程序设计（测绘）", teacher: "孙勇", startWeek: 1, endWeek: 14, room: "博文馆209[媒214]", sections: ["03", "04", "05"] },
+        { id: "mon-3", weekday: 1, bigSlot: "第三大节", time: "13:40-15:15", name: "大学英语3", teacher: "刘纪红", startWeek: 1, endWeek: 16, room: "博文馆301[媒159]", sections: ["06", "07"] },
+        { id: "mon-4", weekday: 1, bigSlot: "第四大节", time: "15:30-17:05", name: "土木工程概论", teacher: "李安起", startWeek: 1, endWeek: 8, room: "逸夫楼501[媒130]", sections: ["08", "09"] },
+        { id: "tue-2", weekday: 2, bigSlot: "第二大节", time: "09:40-12:05", name: "马克思主义基本原理", teacher: "郭占庆", startWeek: 1, endWeek: 14, room: "博文馆213[媒99]", sections: ["03", "04", "05"] },
+        { id: "tue-3", weekday: 2, bigSlot: "第三大节", time: "13:40-15:15", name: "数字地形测量学2", teacher: "赵同龙", startWeek: 1, endWeek: 16, room: "博文馆314[媒159]", sections: ["06", "07"] },
+        { id: "tue-4", weekday: 2, bigSlot: "第四大节", time: "15:30-17:05", name: "形势与政策3", teacher: "仵文胜", startWeek: 1, endWeek: 4, room: "博文馆215[媒99]", sections: ["08", "09"] },
+        { id: "wed-2", weekday: 3, bigSlot: "第二大节", time: "09:40-12:05", name: "工程力学C", teacher: "刘波", startWeek: 1, endWeek: 12, room: "信息馆518[媒297]", sections: ["03", "04", "05"] },
+        { id: "thu-2", weekday: 4, bigSlot: "第二大节", time: "09:40-12:05", name: "线性代数A", teacher: "王欣", startWeek: 1, endWeek: 16, room: "博文馆407[媒214]", sections: ["03", "04", "05"] },
+        { id: "fri-1", weekday: 5, bigSlot: "第一大节", time: "07:50-09:25", name: "国家安全教育", teacher: "张国瑞", startWeek: 4, endWeek: 5, room: "博文馆112[媒159]", sections: ["01", "02"] },
+        { id: "fri-2", weekday: 5, bigSlot: "第二大节", time: "09:40-12:05", name: "概率论与数理统计B", teacher: "沙秀艳", startWeek: 1, endWeek: 16, room: "博文馆405[媒159]", sections: ["03", "04", "05"] },
+        { id: "fri-3", weekday: 5, bigSlot: "第三大节", time: "13:40-15:15", name: "大学体育3(乒乓球)", teacher: "刘源", startWeek: 1, endWeek: 16, room: "体育场馆", sections: ["06", "07"] }
+      ];
+
+      const DEFAULT_DUTY_ROSTER = {
+        "mon-1": "班长",
+        "mon-2": "班长",
+        "mon-3": "学习委员",
+        "mon-4": "学习委员",
+        "tue-2": "学习委员",
+        "tue-3": "学习委员",
+        "tue-4": "团支书",
+        "wed-2": "纪检委员",
+        "thu-2": "班长",
+        "fri-1": "团支书",
+        "fri-2": "纪检委员",
+        "fri-3": "纪检委员"
+      };
+
+      // ============================================================
+      // 纯原生离线 OOXML (.xlsx) 导出引擎（零第三方库依赖）
+      // ============================================================
+      const XlsxBuilder = (function () {
+        const encoder = new TextEncoder();
+
+        const crcTable = (function () {
+          const table = new Uint32Array(256);
+          for (let n = 0; n < 256; n++) {
+            let c = n;
+            for (let k = 0; k < 8; k++) {
+              c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+            }
+            table[n] = c >>> 0;
+          }
+          return table;
+        })();
+
+        function crc32(bytes) {
+          let crc = 0xffffffff;
+          for (let i = 0; i < bytes.length; i++) {
+            crc = crcTable[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+          }
+          return (crc ^ 0xffffffff) >>> 0;
+        }
+
+        function sanitizeXmlText(val) {
+          const str = String(val == null ? "" : val)
+            .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "");
+          return str
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&apos;");
+        }
+
+        function colLetter(colIdx) {
+          let n = colIdx + 1;
+          let s = "";
+          while (n > 0) {
+            const m = (n - 1) % 26;
+            s = String.fromCharCode(65 + m) + s;
+            n = Math.floor((n - 1) / 26);
+          }
+          return s;
+        }
+
+        function sanitizeSheetName(name) {
+          let clean = String(name || "Sheet").replace(/[\\/?*\[\]:]/g, "_").trim();
+          if (!clean) clean = "Sheet";
+          return clean.slice(0, 31);
+        }
+
+        function buildWorksheetXml(sheet) {
+          const rows = sheet.rows || [];
+          const colWidths = sheet.colWidths || [];
+          let colsXml = "";
+          if (colWidths.length > 0) {
+            colsXml = "<cols>" + colWidths.map((w, i) =>
+              `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`
+            ).join("") + "</cols>";
+          }
+
+          let rowsXml = "";
+          for (let r = 0; r < rows.length; r++) {
+            const row = rows[r] || [];
+            const rowNum = r + 1;
+            const ht = r === 0 ? ` ht="32" customHeight="1"` : ` ht="22" customHeight="1"`;
+            let cellsXml = "";
+            for (let c = 0; c < row.length; c++) {
+              const cell = row[c];
+              const ref = colLetter(c) + rowNum;
+              let value = cell;
+              let style = 5;
+              let type = "str";
+
+              if (cell !== null && typeof cell === "object" && !Array.isArray(cell)) {
+                value = cell.v;
+                if (typeof cell.s === "number") style = cell.s;
+                if (cell.t) type = cell.t;
+                else if (typeof value === "number" && Number.isFinite(value)) type = "n";
+              } else if (typeof value === "number" && Number.isFinite(value)) {
+                type = "n";
+              }
+
+              if (value === null || value === undefined) {
+                value = "";
+                type = "str";
+              }
+
+              if (type === "n") {
+                cellsXml += `<c r="${ref}" s="${style}"><v>${value}</v></c>`;
+              } else {
+                const escaped = sanitizeXmlText(value);
+                cellsXml += `<c r="${ref}" s="${style}" t="inlineStr"><is><t xml:space="preserve">${escaped}</t></is></c>`;
+              }
+            }
+            rowsXml += `<row r="${rowNum}"${ht}>${cellsXml}</row>`;
+          }
+
+          const freezeXml = sheet.freezeTopRow !== false
+            ? `<sheetViews><sheetView tabSelected="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>`
+            : `<sheetViews><sheetView workbookViewId="0"/></sheetViews>`;
+
+          return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`
+            + `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">`
+            + freezeXml
+            + colsXml
+            + `<sheetData>${rowsXml}</sheetData>`
+            + `</worksheet>`;
+        }
+
+        function buildStylesXml() {
+          return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`
+            + `<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">`
+            + `<numFmts count="1"><numFmt numFmtId="164" formatCode="0.0%"/></numFmts>`
+            + `<fonts count="6">`
+            + `<font><sz val="11"/><name val="微软雅黑"/></font>`
+            + `<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="微软雅黑"/></font>`
+            + `<font><b/><sz val="11"/><color rgb="FF0F172A"/><name val="微软雅黑"/></font>`
+            + `<font><sz val="11"/><color rgb="FF065F46"/><name val="微软雅黑"/></font>`
+            + `<font><b/><sz val="11"/><color rgb="FF92400E"/><name val="微软雅黑"/></font>`
+            + `<font><sz val="11"/><color rgb="FF991B1B"/><name val="微软雅黑"/></font>`
+            + `</fonts>`
+            + `<fills count="7">`
+            + `<fill><patternFill patternType="none"/></fill>`
+            + `<fill><patternFill patternType="gray125"/></fill>`
+            + `<fill><patternFill patternType="solid"><fgColor rgb="FF1E3A8A"/></patternFill></fill>`
+            + `<fill><patternFill patternType="solid"><fgColor rgb="FFD1FAE5"/></patternFill></fill>`
+            + `<fill><patternFill patternType="solid"><fgColor rgb="FFFEF3C7"/></patternFill></fill>`
+            + `<fill><patternFill patternType="solid"><fgColor rgb="FFFEE2E2"/></patternFill></fill>`
+            + `<fill><patternFill patternType="solid"><fgColor rgb="FFF1F5F9"/></patternFill></fill>`
+            + `</fills>`
+            + `<borders count="2">`
+            + `<border><left/><right/><top/><bottom/><diagonal/></border>`
+            + `<border>`
+            + `<left style="thin"><color rgb="FFCBD5E1"/></left>`
+            + `<right style="thin"><color rgb="FFCBD5E1"/></right>`
+            + `<top style="thin"><color rgb="FFCBD5E1"/></top>`
+            + `<bottom style="thin"><color rgb="FFCBD5E1"/></bottom>`
+            + `<diagonal/>`
+            + `</border>`
+            + `</borders>`
+            + `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>`
+            + `<cellXfs count="10">`
+            + `<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>`
+            + `<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>`
+            + `<xf numFmtId="0" fontId="3" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>`
+            + `<xf numFmtId="0" fontId="4" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>`
+            + `<xf numFmtId="0" fontId="5" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>`
+            + `<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>`
+            + `<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>`
+            + `<xf numFmtId="0" fontId="2" fillId="6" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>`
+            + `<xf numFmtId="164" fontId="2" fillId="6" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>`
+            + `<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>`
+            + `</cellXfs>`
+            + `<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>`
+            + `</styleSheet>`;
+        }
+
+        function createZip(entries) {
+          const now = new Date();
+          const dosTime = ((now.getHours() & 0x1f) << 11) | ((now.getMinutes() & 0x3f) << 5) | ((now.getSeconds() >> 1) & 0x1f);
+          const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 0x7f) << 9) | (((now.getMonth() + 1) & 0x0f) << 5) | (now.getDate() & 0x1f);
+
+          const localChunks = [];
+          const centralChunks = [];
+          let offset = 0;
+
+          for (const entry of entries) {
+            const nameBytes = encoder.encode(entry.name);
+            const dataBytes = typeof entry.data === "string" ? encoder.encode(entry.data) : entry.data;
+            const crc = crc32(dataBytes);
+            const size = dataBytes.length;
+
+            const localHeader = new Uint8Array(30 + nameBytes.length);
+            const lv = new DataView(localHeader.buffer);
+            lv.setUint32(0, 0x04034b50, true);
+            lv.setUint16(4, 20, true);
+            lv.setUint16(6, 0x0800, true);
+            lv.setUint16(8, 0, true);
+            lv.setUint16(10, dosTime, true);
+            lv.setUint16(12, dosDate, true);
+            lv.setUint32(14, crc, true);
+            lv.setUint32(18, size, true);
+            lv.setUint32(22, size, true);
+            lv.setUint16(26, nameBytes.length, true);
+            lv.setUint16(28, 0, true);
+            localHeader.set(nameBytes, 30);
+
+            localChunks.push(localHeader, dataBytes);
+
+            const centralHeader = new Uint8Array(46 + nameBytes.length);
+            const cv = new DataView(centralHeader.buffer);
+            cv.setUint32(0, 0x02014b50, true);
+            cv.setUint16(4, 20, true);
+            cv.setUint16(6, 20, true);
+            cv.setUint16(8, 0x0800, true);
+            cv.setUint16(10, 0, true);
+            cv.setUint16(12, dosTime, true);
+            cv.setUint16(14, dosDate, true);
+            cv.setUint32(16, crc, true);
+            cv.setUint32(20, size, true);
+            cv.setUint32(24, size, true);
+            cv.setUint16(28, nameBytes.length, true);
+            cv.setUint16(30, 0, true);
+            cv.setUint16(32, 0, true);
+            cv.setUint16(34, 0, true);
+            cv.setUint16(36, 0, true);
+            cv.setUint32(38, 0, true);
+            cv.setUint32(42, offset, true);
+            centralHeader.set(nameBytes, 46);
+
+            centralChunks.push(centralHeader);
+            offset += localHeader.length + dataBytes.length;
+          }
+
+          const centralSize = centralChunks.reduce((acc, c) => acc + c.length, 0);
+          const eocd = new Uint8Array(22);
+          const ev = new DataView(eocd.buffer);
+          ev.setUint32(0, 0x06054b50, true);
+          ev.setUint16(4, 0, true);
+          ev.setUint16(6, 0, true);
+          ev.setUint16(8, entries.length, true);
+          ev.setUint16(10, entries.length, true);
+          ev.setUint32(12, centralSize, true);
+          ev.setUint32(16, offset, true);
+          ev.setUint16(20, 0, true);
+
+          const totalSize = offset + centralSize + eocd.length;
+          const out = new Uint8Array(totalSize);
+          let pos = 0;
+          for (const chunk of localChunks) {
+            out.set(chunk, pos);
+            pos += chunk.length;
+          }
+          for (const chunk of centralChunks) {
+            out.set(chunk, pos);
+            pos += chunk.length;
+          }
+          out.set(eocd, pos);
+          return out;
+        }
+
+        function buildXlsxBytes(sheets) {
+          const normalizedSheets = sheets.map((s, idx) => ({
+            name: sanitizeSheetName(s.name || ("Sheet" + (idx + 1))),
+            rows: s.rows || [],
+            colWidths: s.colWidths || [],
+            freezeTopRow: s.freezeTopRow !== false
+          }));
+
+          const contentTypeOverrides = normalizedSheets.map((_, i) =>
+            `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`
+          ).join("");
+
+          const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`
+            + `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">`
+            + `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>`
+            + `<Default Extension="xml" ContentType="application/xml"/>`
+            + `<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.workbook+xml"/>`
+            + `<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>`
+            + contentTypeOverrides
+            + `</Types>`;
+
+          const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`
+            + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`
+            + `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>`
+            + `</Relationships>`;
+
+          const sheetTags = normalizedSheets.map((s, i) =>
+            `<sheet name="${sanitizeXmlText(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`
+          ).join("");
+
+          const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`
+            + `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">`
+            + `<sheets>${sheetTags}</sheets>`
+            + `</workbook>`;
+
+          const sheetRels = normalizedSheets.map((_, i) =>
+            `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`
+          ).join("");
+
+          const stylesRelId = normalizedSheets.length + 1;
+          const workbookRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`
+            + `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`
+            + sheetRels
+            + `<Relationship Id="rId${stylesRelId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>`
+            + `</Relationships>`;
+
+          const entries = [
+            { name: "[Content_Types].xml", data: contentTypesXml },
+            { name: "_rels/.rels", data: rootRelsXml },
+            { name: "xl/workbook.xml", data: workbookXml },
+            { name: "xl/_rels/workbook.xml.rels", data: workbookRelsXml },
+            { name: "xl/styles.xml", data: buildStylesXml() }
+          ];
+
+          normalizedSheets.forEach((s, i) => {
+            entries.push({
+              name: `xl/worksheets/sheet${i + 1}.xml`,
+              data: buildWorksheetXml(s)
+            });
+          });
+
+          return createZip(entries);
+        }
+
+        function downloadXlsx(filename, sheets) {
+          const bytes = buildXlsxBytes(sheets);
+          const blob = new Blob([bytes], {
+            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = filename.endsWith(".xlsx") ? filename : (filename + ".xlsx");
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+        }
+
+        return { buildXlsxBytes, downloadXlsx };
+      })();
+
+      // ============================================================
+      // 邀请链接编解码与云端 Supabase PostgREST RPC 客户端
+      // ============================================================
+      function normalizeSupabaseUrl(url) {
+        return String(url || "")
+          .trim()
+          .replace(/\/+$/, "")
+          .replace(/\/rest\/v1$/i, "");
+      }
+
+      const InviteCodec = {
+        encode(url, anonKey) {
+          const json = JSON.stringify({ url: normalizeSupabaseUrl(url), anonKey: String(anonKey || "").trim() });
+          const bytes = new TextEncoder().encode(json);
+          let bin = "";
+          for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+          return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+        },
+        decode(hashToken) {
+          let b64 = String(hashToken || "").replace(/-/g, "+").replace(/_/g, "/");
+          while (b64.length % 4) b64 += "=";
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const json = new TextDecoder().decode(bytes);
+          return JSON.parse(json);
+        }
+      };
+
+      const CloudClient = {
+        async callRpc(url, anonKey, rpcName, params) {
+          const base = normalizeSupabaseUrl(url);
+          const key = String(anonKey || "").trim();
+          if (!base || !key) {
+            throw new Error("CLOUD_NOT_CONFIGURED");
+          }
+          const headers = {
+            "Content-Type": "application/json",
+            "apikey": key
+          };
+          // 仅对传统 JWT anon key 附加 Bearer 头，兼容新版 sb_publishable_ key
+          if (!key.startsWith("sb_publishable_") && key.split(".").length === 3) {
+            headers["Authorization"] = `Bearer ${key}`;
+          }
+          const resp = await fetch(`${base}/rest/v1/rpc/${rpcName}`, {
+            method: "POST",
+            headers,
+            body: JSON.stringify(params || {})
+          });
+          const text = await resp.text();
+          let data = null;
+          try { data = text ? JSON.parse(text) : null; } catch (e) {}
+          if (!resp.ok) {
+            const msg = (data && (data.message || data.hint || data.details)) || `HTTP_${resp.status}`;
+            throw new Error(msg);
+          }
+          return data;
+        }
+      };
+
+      // ============================================================
+      // 日期与教学周工具函数
+      // ============================================================
+      function formatDate(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      function parseDate(dateStr) {
+        const [y, m, d] = dateStr.split("-").map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function addDays(dateStr, delta) {
+        const d = parseDate(dateStr);
+        d.setDate(d.getDate() + delta);
+        return formatDate(d);
+      }
+
+      function getWeekday(dateStr) {
+        const day = parseDate(dateStr).getDay();
+        return day === 0 ? 7 : day;
+      }
+
+      function getWeekNumber(dateStr, termStartMonday) {
+        const cur = parseDate(dateStr);
+        const start = parseDate(termStartMonday);
+        const diffDays = Math.floor((cur.getTime() - start.getTime()) / 86400000);
+        return Math.floor(diffDays / 7) + 1;
+      }
+
+      function computeTermStartFromTodayWeek(weekNum) {
+        const today = new Date();
+        const wd = today.getDay() === 0 ? 7 : today.getDay();
+        const thisMonday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (wd - 1));
+        thisMonday.setDate(thisMonday.getDate() - (weekNum - 1) * 7);
+        return formatDate(thisMonday);
+      }
+
+      function formatTimeLabel(isoStr) {
+        if (!isoStr) return "";
+        const d = new Date(isoStr);
+        if (isNaN(d.getTime())) return String(isoStr).slice(0, 16);
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mi = String(d.getMinutes()).padStart(2, "0");
+        return `${mm}-${dd} ${hh}:${mi}`;
+      }
+
+      // ============================================================
+      // 应用状态、云端配置与离线队列管理
+      // ============================================================
+      let state = loadState();
+      let cloudCfg = loadCloudCfg();
+      let pendingOps = loadPendingOps();
+
+      let activeTab = "rollcall";
+      let selectedDate = formatDate(new Date());
+      let selectedCourseId = null;
+      let statusFilter = "all";
+      let searchKeyword = "";
+      let calMonthDate = new Date();
+      let historySelectedDate = "";
+      let activeNoteStudentId = null;
+      let activeNoteCourseObj = null;
+
+      let syncStatus = cloudCfg.mode === "cloud" ? "syncing" : "local"; // local | online | syncing | offline
+      let isFlushingQueue = false;
+      let pollTimerId = null;
+      let auditLogs = [];
+      let versionsScope = "course";
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.students) && Array.isArray(parsed.schedule)) {
+              return {
+                version: 1,
+                termStartMonday: parsed.termStartMonday || "2026-08-31",
+                students: parsed.students,
+                schedule: parsed.schedule,
+                dutyRoster: parsed.dutyRoster || JSON.parse(JSON.stringify(DEFAULT_DUTY_ROSTER)),
+                records: parsed.records || {},
+                snapshots: Array.isArray(parsed.snapshots) ? parsed.snapshots : []
+              };
+            }
+          }
+        } catch (err) {
+          console.error("读取本地缓存失败，使用默认配置", err);
+        }
+        return {
+          version: 1,
+          termStartMonday: "2026-08-31",
+          students: JSON.parse(JSON.stringify(DEFAULT_STUDENTS)),
+          schedule: JSON.parse(JSON.stringify(DEFAULT_SCHEDULE)),
+          dutyRoster: JSON.parse(JSON.stringify(DEFAULT_DUTY_ROSTER)),
+          records: {},
+          snapshots: []
+        };
+      }
+
+      function loadCloudCfg() {
+        try {
+          const raw = localStorage.getItem(CLOUD_CFG_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            const hasSavedCloud = !!(p.url && p.anonKey);
+            return {
+              mode: hasSavedCloud ? (p.mode || "cloud") : "cloud",
+              url: p.url || PRESET_CLOUD_URL,
+              anonKey: p.anonKey || PRESET_CLOUD_KEY,
+              pin: p.pin || "",
+              operatorRoleTitle: p.operatorRoleTitle || "班长",
+              operatorName: p.operatorName || "任飞龙",
+              authRole: p.authRole || "member"
+            };
+          }
+        } catch (e) {}
+        return {
+          mode: "cloud",
+          url: PRESET_CLOUD_URL,
+          anonKey: PRESET_CLOUD_KEY,
+          pin: "",
+          operatorRoleTitle: "班长",
+          operatorName: "任飞龙",
+          authRole: "member"
+        };
+      }
+
+      function saveCloudCfg() {
+        try {
+          localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudCfg));
+        } catch (e) {}
+      }
+
+      function loadPendingOps() {
+        try {
+          const raw = localStorage.getItem(PENDING_OPS_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (Array.isArray(p)) return p;
+          }
+        } catch (e) {}
+        return [];
+      }
+
+      function savePendingOps() {
+        try {
+          localStorage.setItem(PENDING_OPS_KEY, JSON.stringify(pendingOps));
+        } catch (e) {}
+      }
+
+      function getOperatorLabel() {
+        const title = (cloudCfg.operatorRoleTitle || "").trim();
+        const name = (cloudCfg.operatorName || "").trim();
+        if (title && name) return `${title}·${name}`;
+        return name || title || "班委";
+      }
+
+      function isCloudActive() {
+        return cloudCfg.mode === "cloud" && !!cloudCfg.url && !!cloudCfg.anonKey && !!cloudCfg.pin;
+      }
+
+      function isAdminUser() {
+        return !isCloudActive() || cloudCfg.authRole === "admin";
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const el = document.getElementById("lastSavedHint");
+          if (el) {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, "0");
+            const mm = String(now.getMinutes()).padStart(2, "0");
+            const ss = String(now.getSeconds()).padStart(2, "0");
+            el.textContent = isCloudActive()
+              ? (pendingOps.length > 0 ? `离线暂存 (${hh}:${mm}:${ss})` : `云端已同步 (${hh}:${mm}:${ss})`)
+              : `本地已保存 (${hh}:${mm}:${ss})`;
+          }
+        } catch (err) {
+          showToast("保存失败：浏览器存储空间不足");
+        }
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => t.classList.remove("show"), 2600);
+      }
+
+      function updateHeaderBadges() {
+        const pill = document.getElementById("syncStatusPill");
+        const manualBtn = document.getElementById("manualSyncNowBtn");
+        if (cloudCfg.mode !== "cloud") {
+          pill.className = "sync-pill";
+          pill.textContent = "⚪ 本地单机模式";
+          if (manualBtn) manualBtn.style.display = "none";
+        } else if (pendingOps.length > 0 || syncStatus === "offline") {
+          pill.className = "sync-pill offline";
+          pill.textContent = pendingOps.length > 0 ? `🔴 待同步 (${pendingOps.length})` : "🔴 云端未连接";
+          if (manualBtn) manualBtn.style.display = "inline-flex";
+        } else if (syncStatus === "syncing") {
+          pill.className = "sync-pill syncing";
+          pill.textContent = "🟡 云端同步中...";
+          if (manualBtn) manualBtn.style.display = "inline-flex";
+        } else {
+          pill.className = "sync-pill online";
+          pill.textContent = "🟢 云端实时同步";
+          if (manualBtn) manualBtn.style.display = "inline-flex";
+        }
+
+        const opText = document.getElementById("operatorBadgeText");
+        if (isCloudActive()) {
+          const roleBadge = cloudCfg.authRole === "admin" ? "管理员" : "班委";
+          opText.textContent = `${getOperatorLabel()} [${roleBadge}]`;
+        } else {
+          opText.textContent = getOperatorLabel();
+        }
+      }
+
+      // ============================================================
+      // 云端同步引擎：乐观更新 + 离线队列 + RPC 调用 + 快照合并
+      // ============================================================
+      function buildSessionPayload(rec) {
+        return {
+          session_key: makeRecordKey(rec.date, rec.courseId),
+          date: rec.date,
+          weekday: rec.weekday,
+          week_num: rec.weekNum,
+          course_id: rec.courseId,
+          course_name: rec.courseName,
+          big_slot: rec.bigSlot || "",
+          time_range: rec.time || "",
+          teacher: rec.teacher || "",
+          room: rec.room || "",
+          sections: rec.sections,
+          is_custom: !!rec.isCustom
+        };
+      }
+
+      async function enqueueAndRunCloudOp(rpcName, paramsBuilder) {
+        if (!isCloudActive()) return;
+        const op = {
+          id: Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+          rpcName,
+          params: paramsBuilder()
+        };
+        pendingOps.push(op);
+        savePendingOps();
+        updateHeaderBadges();
+        await flushPendingOps();
+      }
+
+      async function flushPendingOps() {
+        if (!isCloudActive() || isFlushingQueue || pendingOps.length === 0) return;
+        isFlushingQueue = true;
+        syncStatus = "syncing";
+        updateHeaderBadges();
+
+        try {
+          while (pendingOps.length > 0) {
+            const head = pendingOps[0];
+            const payload = { ...head.params, p_pin: cloudCfg.pin };
+            await CloudClient.callRpc(cloudCfg.url, cloudCfg.anonKey, head.rpcName, payload);
+            pendingOps.shift();
+            savePendingOps();
+          }
+          syncStatus = "online";
+          saveState();
+        } catch (err) {
+          console.error("云端同步队列执行异常：", err);
+          if (String(err.message).includes("INVALID_PIN")) {
+            syncStatus = "offline";
+            showToast("协同口令失效，请重新登录");
+          } else if (String(err.message).includes("ADMIN_REQUIRED")) {
+            pendingOps.shift();
+            savePendingOps();
+            showToast("该操作需要班长管理员口令");
+          } else {
+            syncStatus = "offline";
+          }
+        } finally {
+          isFlushingQueue = false;
+          updateHeaderBadges();
+        }
+      }
+
+      function applyCloudSnapshot(snap) {
+        if (!snap || !snap.config) return;
+        const cfg = snap.config;
+        cloudCfg.authRole = snap.role || cloudCfg.authRole;
+        saveCloudCfg();
+
+        state.termStartMonday = cfg.term_start_monday || state.termStartMonday;
+        if (Array.isArray(cfg.students) && cfg.students.length > 0) state.students = cfg.students;
+        if (Array.isArray(cfg.schedule) && cfg.schedule.length > 0) state.schedule = cfg.schedule;
+        if (cfg.duty_roster && typeof cfg.duty_roster === "object") state.dutyRoster = cfg.duty_roster;
+
+        const entriesMap = {};
+        if (Array.isArray(snap.entries)) {
+          for (const e of snap.entries) {
+            if (!entriesMap[e.session_key]) entriesMap[e.session_key] = {};
+            entriesMap[e.session_key][e.student_id] = {
+              attended: Array.isArray(e.attended_sections) ? e.attended_sections : [],
+              note: e.note || "",
+              updatedBy: e.updated_by || "",
+              updatedAt: e.updated_at || ""
+            };
+          }
+        }
+
+        const nextRecords = {};
+        if (Array.isArray(snap.sessions)) {
+          for (const s of snap.sessions) {
+            nextRecords[s.session_key] = {
+              date: s.date,
+              weekday: s.weekday,
+              weekNum: s.week_num,
+              courseId: s.course_id,
+              courseName: s.course_name,
+              bigSlot: s.big_slot || "",
+              time: s.time_range || "",
+              teacher: s.teacher || "",
+              room: s.room || "",
+              sections: Array.isArray(s.sections) ? s.sections : [],
+              isCustom: !!s.is_custom,
+              createdBy: s.created_by || "",
+              updatedBy: s.updated_by || "",
+              updatedAt: s.updated_at || "",
+              attendance: entriesMap[s.session_key] || {}
+            };
+          }
+        }
+
+        const prevCurrentKey = selectedCourseId ? makeRecordKey(selectedDate, selectedCourseId) : "";
+        const prevUpdatedAt = prevCurrentKey && state.records[prevCurrentKey] ? state.records[prevCurrentKey].updatedAt : "";
+        const nextUpdatedAt = prevCurrentKey && nextRecords[prevCurrentKey] ? nextRecords[prevCurrentKey].updatedAt : "";
+        const nextUpdatedBy = prevCurrentKey && nextRecords[prevCurrentKey] ? nextRecords[prevCurrentKey].updatedBy : "";
+
+        state.records = nextRecords;
+        auditLogs = Array.isArray(snap.logs) ? snap.logs : [];
+        saveState();
+
+        if (prevCurrentKey && nextUpdatedAt && prevUpdatedAt && nextUpdatedAt !== prevUpdatedAt && nextUpdatedBy && nextUpdatedBy !== getOperatorLabel()) {
+          showToast(`👥 ${nextUpdatedBy} 刚刚更新了当前课程考勤`);
+        }
+      }
+
+      async function syncFromCloud(showErrorToast) {
+        if (!isCloudActive()) return false;
+        if (pendingOps.length > 0) {
+          await flushPendingOps();
+        }
+        if (pendingOps.length > 0) return false;
+
+        try {
+          const snap = await CloudClient.callRpc(cloudCfg.url, cloudCfg.anonKey, "rpc_get_snapshot", {
+            p_pin: cloudCfg.pin
+          });
+          applyCloudSnapshot(snap);
+          syncStatus = "online";
+          updateHeaderBadges();
+          renderActiveViewSafely();
+          return true;
+        } catch (err) {
+          console.error("拉取云端快照失败：", err);
+          syncStatus = "offline";
+          updateHeaderBadges();
+          if (showErrorToast) {
+            if (String(err.message).includes("INVALID_PIN")) {
+              showToast("协同口令不正确，请点击右上角身份按钮重新输入");
+            } else {
+              showToast("连接云端失败，当前暂以离线模式运行");
+            }
+          }
+          return false;
+        }
+      }
+
+      function renderActiveViewSafely() {
+        // 避免用户正在搜索框或弹窗打字时强制重置视图焦点
+        const activeEl = document.activeElement;
+        const isTyping = activeEl && (activeEl.tagName === "INPUT" || activeEl.tagName === "TEXTAREA" || activeEl.tagName === "SELECT");
+        const anyModalOpen = document.querySelector(".modal-backdrop.open");
+        if (anyModalOpen) return;
+        if (activeTab === "rollcall") {
+          if (isTyping && activeEl.id === "studentSearchInput") return;
+          renderRollcallView();
+        } else if (activeTab === "history") {
+          renderHistoryView();
+        } else if (activeTab === "stats") {
+          renderStatsView();
+        }
+      }
+
+      function startPolling() {
+        if (pollTimerId) clearInterval(pollTimerId);
+        pollTimerId = setInterval(() => {
+          if (document.visibilityState === "visible" && isCloudActive()) {
+            syncFromCloud(false);
+          }
+        }, 4000);
+      }
+
+      // ============================================================
+      // 业务辅助方法
+      // ============================================================
+      function makeRecordKey(dateStr, courseId) {
+        return `${dateStr}__${courseId}`;
+      }
+
+      function getCoursesForDate(dateStr, includeOutOfWeek) {
+        const wd = getWeekday(dateStr);
+        const weekNum = getWeekNumber(dateStr, state.termStartMonday);
+        const list = [];
+
+        for (const c of state.schedule) {
+          if (c.weekday !== wd) continue;
+          const inWeek = weekNum >= c.startWeek && weekNum <= c.endWeek;
+          if (inWeek || includeOutOfWeek) {
+            list.push({ ...c, inWeek, isCustom: false });
+          }
+        }
+
+        if ((weekNum >= 17 && weekNum <= 18 && wd >= 1 && wd <= 5) ||
+            state.records[makeRecordKey(dateStr, "practice-survey-2")]) {
+          if (!list.some((x) => x.id === "practice-survey-2")) {
+            list.push({
+              id: "practice-survey-2",
+              weekday: wd,
+              bigSlot: "实践实习",
+              time: "全天实习",
+              name: "数字地形测量学2实习",
+              teacher: "赵同龙,李德伟,张国建",
+              startWeek: 17,
+              endWeek: 18,
+              room: "校内/实训场地",
+              sections: ["上午", "下午"],
+              inWeek: weekNum >= 17 && weekNum <= 18,
+              isCustom: false
+            });
+          }
+        }
+
+        for (const rec of Object.values(state.records)) {
+          if (rec.date === dateStr && !list.some((x) => x.id === rec.courseId)) {
+            list.push({
+              id: rec.courseId,
+              weekday: rec.weekday,
+              bigSlot: rec.bigSlot || "临时考勤",
+              time: rec.time || "",
+              name: rec.courseName,
+              teacher: rec.teacher || "",
+              startWeek: rec.weekNum,
+              endWeek: rec.weekNum,
+              room: rec.room || "",
+              sections: rec.sections,
+              inWeek: true,
+              isCustom: true
+            });
+          }
+        }
+
+        return list;
+      }
+
+      function ensureLocalRecord(courseObj) {
+        const key = makeRecordKey(selectedDate, courseObj.id);
+        const opLabel = getOperatorLabel();
+        if (!state.records[key]) {
+          state.records[key] = {
+            date: selectedDate,
+            weekday: getWeekday(selectedDate),
+            weekNum: getWeekNumber(selectedDate, state.termStartMonday),
+            courseId: courseObj.id,
+            courseName: courseObj.name,
+            bigSlot: courseObj.bigSlot,
+            time: courseObj.time,
+            teacher: courseObj.teacher,
+            room: courseObj.room,
+            sections: [...courseObj.sections],
+            isCustom: !!courseObj.isCustom,
+            createdBy: opLabel,
+            updatedBy: opLabel,
+            updatedAt: new Date().toISOString(),
+            attendance: {}
+          };
+        } else {
+          state.records[key].updatedBy = opLabel;
+          state.records[key].updatedAt = new Date().toISOString();
+        }
+        return state.records[key];
+      }
+
+      function getStudentCourseStatus(record, studentId) {
+        const sections = record.sections;
+        const entry = record.attendance ? record.attendance[studentId] : null;
+        const rawAttended = entry && Array.isArray(entry.attended) ? entry.attended : [];
+        const attended = sections.filter((s) => rawAttended.includes(s));
+        const missing = sections.filter((s) => !attended.includes(s));
+        const note = entry && entry.note ? entry.note : "";
+        const updatedBy = entry && entry.updatedBy ? entry.updatedBy : "";
+        let status = "absent";
+        if (attended.length === sections.length && sections.length > 0) status = "full";
+        else if (attended.length > 0) status = "partial";
+        return { status, attended, missing, note, updatedBy };
+      }
+
+      function computeRecordSummary(record) {
+        let fullCount = 0;
+        let partialCount = 0;
+        let absentCount = 0;
+        let attendedSections = 0;
+        const totalExpectedSections = state.students.length * record.sections.length;
+
+        for (const stu of state.students) {
+          const st = getStudentCourseStatus(record, stu.id);
+          if (st.status === "full") fullCount++;
+          else if (st.status === "partial") partialCount++;
+          else absentCount++;
+          attendedSections += st.attended.length;
+        }
+        const rate = totalExpectedSections > 0 ? attendedSections / totalExpectedSections : 0;
+        return { fullCount, partialCount, absentCount, attendedSections, totalExpectedSections, rate };
+      }
+
+      // ============================================================
+      // 渲染：课堂点名视图
+      // ============================================================
+      function renderRollcallView() {
+        document.getElementById("rollDateInput").value = selectedDate;
+
+        const wd = getWeekday(selectedDate);
+        const weekNum = getWeekNumber(selectedDate, state.termStartMonday);
+        const badge = document.getElementById("weekBadge");
+        if (weekNum >= 1 && weekNum <= 22) {
+          badge.className = "week-badge";
+          badge.textContent = `第 ${weekNum} 周 · ${WEEKDAY_NAMES[wd]}`;
+        } else {
+          badge.className = "week-badge warn";
+          badge.textContent = `假期/学期外 (第 ${weekNum} 周) · ${WEEKDAY_NAMES[wd]}`;
+        }
+
+        const includeOut = document.getElementById("showAllWeekCoursesChk").checked;
+        const courses = getCoursesForDate(selectedDate, includeOut);
+
+        if (!courses.some((c) => c.id === selectedCourseId)) {
+          selectedCourseId = courses.length > 0 ? courses[0].id : null;
+        }
+
+        const cardsEl = document.getElementById("courseCardsContainer");
+        if (courses.length === 0) {
+          cardsEl.innerHTML = `
+            <div class="empty-course-box" style="grid-column:1/-1;">
+              <div style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:4px;">${selectedDate}（${WEEKDAY_NAMES[wd]}）暂无排课</div>
+              <div>可勾选右上角“显示当天全部周次课程”，或点击“+ 添加临时/补课/实习”创建考勤任务。</div>
+            </div>`;
+          document.getElementById("rollcallWorkArea").style.display = "none";
+          document.getElementById("activeCourseHint").textContent = "";
+          renderAuditLogsPanel();
+          return;
+        }
+
+        cardsEl.innerHTML = courses.map((c) => {
+          const rec = state.records[makeRecordKey(selectedDate, c.id)];
+          const dutyOwner = (state.dutyRoster && state.dutyRoster[c.id]) || "";
+          let pillHtml = `<span class="course-status-pill">未点名</span>`;
+          if (rec) {
+            const sum = computeRecordSummary(rec);
+            const presentPeople = sum.fullCount + sum.partialCount;
+            pillHtml = `<span class="course-status-pill recorded">已到 ${presentPeople}/${state.students.length}${sum.partialCount > 0 ? ` · ${sum.partialCount}人部分` : ""}</span>`;
+          } else if (!c.inWeek) {
+            pillHtml = `<span class="course-status-pill out-week">非本周(${c.startWeek}-${c.endWeek}周)</span>`;
+          }
+
+          return `
+            <button class="course-card ${c.id === selectedCourseId ? "active" : ""}" data-course-id="${c.id}">
+              <div class="course-card-top">
+                <span class="course-slot">${c.bigSlot} · ${c.time}</span>
+                ${pillHtml}
+              </div>
+              <div class="course-name">${escapeHtml(c.name)}</div>
+              <div class="course-meta">
+                <span>👨‍🏫 ${escapeHtml(c.teacher || "未填")}</span>
+                <span>📍 ${escapeHtml(c.room || "未填")}</span>
+                <span>📅 ${c.startWeek}-${c.endWeek}周</span>
+              </div>
+              <div class="course-tags-row">
+                <span class="course-sections-tag">小节：${c.sections.map((s) => s + "节").join(" / ")}</span>
+                ${dutyOwner ? `<span class="course-duty-tag">值班：${escapeHtml(dutyOwner)}</span>` : ""}
+                ${rec && rec.updatedBy ? `<span class="course-sections-tag">考勤人：${escapeHtml(rec.updatedBy)}</span>` : ""}
+              </div>
+            </button>
+          `;
+        }).join("");
+
+        cardsEl.querySelectorAll(".course-card").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            selectedCourseId = btn.dataset.courseId;
+            renderRollcallView();
+          });
+        });
+
+        const currentCourse = courses.find((c) => c.id === selectedCourseId);
+        if (!currentCourse) {
+          document.getElementById("rollcallWorkArea").style.display = "none";
+          renderAuditLogsPanel();
+          return;
+        }
+
+        document.getElementById("activeCourseHint").textContent =
+          `当前：${currentCourse.name}（${currentCourse.sections.join("、")}小节）`;
+        document.getElementById("rollcallWorkArea").style.display = "block";
+        renderRollcallStudents(currentCourse);
+        renderAuditLogsPanel();
+      }
+
+      function renderRollcallStudents(courseObj) {
+        const key = makeRecordKey(selectedDate, courseObj.id);
+        const rec = state.records[key] || {
+          date: selectedDate,
+          weekday: getWeekday(selectedDate),
+          weekNum: getWeekNumber(selectedDate, state.termStartMonday),
+          courseId: courseObj.id,
+          courseName: courseObj.name,
+          bigSlot: courseObj.bigSlot,
+          time: courseObj.time,
+          teacher: courseObj.teacher,
+          room: courseObj.room,
+          sections: [...courseObj.sections],
+          attendance: {}
+        };
+
+        const sum = computeRecordSummary(rec);
+        document.getElementById("liveStatsBar").innerHTML = `
+          <div class="stat-card">
+            <div class="stat-label">班级总人数</div>
+            <div class="stat-value">${state.students.length}</div>
+          </div>
+          <div class="stat-card full">
+            <div class="stat-label">全勤（${rec.sections.length}/${rec.sections.length}节）</div>
+            <div class="stat-value">${sum.fullCount}</div>
+          </div>
+          <div class="stat-card partial">
+            <div class="stat-label">部分出勤（缺小节）</div>
+            <div class="stat-value">${sum.partialCount}</div>
+          </div>
+          <div class="stat-card absent">
+            <div class="stat-label">未考勤（0节）</div>
+            <div class="stat-value">${sum.absentCount}</div>
+          </div>
+          <div class="stat-card rate">
+            <div class="stat-label">小节出勤率 (${sum.attendedSections}/${sum.totalExpectedSections}节)</div>
+            <div class="stat-value">${(sum.rate * 100).toFixed(1)}%</div>
+          </div>
+        `;
+
+        // 按小节整班批量勾选
+        const batchWrap = document.getElementById("sectionBatchBtns");
+        batchWrap.innerHTML = courseObj.sections.map((sec) => {
+          const checkedCount = state.students.filter((stu) =>
+            getStudentCourseStatus(rec, stu.id).attended.includes(sec)
+          ).length;
+          const allChecked = checkedCount === state.students.length && state.students.length > 0;
+          return `<button class="section-batch-btn" data-batch-sec="${sec}">
+            ${allChecked ? "取消" : "全选"} ${sec}节 (${checkedCount}/${state.students.length})
+          </button>`;
+        }).join("");
+
+        batchWrap.querySelectorAll("[data-batch-sec]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const sec = btn.dataset.batchSec;
+            const activeRec = ensureLocalRecord(courseObj);
+            const allChecked = state.students.every((stu) =>
+              getStudentCourseStatus(activeRec, stu.id).attended.includes(sec)
+            );
+            const targetChecked = !allChecked;
+            const opLabel = getOperatorLabel();
+            if (!isCloudActive() && Object.keys(activeRec.attendance || {}).length > 0) {
+              saveLocalSnapshot(activeRec, "批量操作前自动备份");
+            }
+
+            for (const stu of state.students) {
+              const prev = activeRec.attendance[stu.id] || { attended: [], note: "" };
+              const set = new Set(prev.attended || []);
+              if (targetChecked) set.add(sec);
+              else set.delete(sec);
+              activeRec.attendance[stu.id] = {
+                attended: activeRec.sections.filter((s) => set.has(s)),
+                note: prev.note || "",
+                updatedBy: opLabel,
+                updatedAt: new Date().toISOString()
+              };
+            }
+            saveState();
+            renderRollcallView();
+
+            enqueueAndRunCloudOp("rpc_batch_session", () => ({
+              p_session: buildSessionPayload(activeRec),
+              p_mode: "toggle_section",
+              p_section: sec,
+              p_checked: targetChecked,
+              p_student_ids: state.students.map((s) => s.id),
+              p_operator: opLabel
+            }));
+          });
+        });
+
+        const pillsEl = document.getElementById("statusFilterPills");
+        pillsEl.innerHTML = `
+          <button class="filter-pill ${statusFilter === "all" ? "active" : ""}" data-filter="all">全部 (${state.students.length})</button>
+          <button class="filter-pill ${statusFilter === "full" ? "active" : ""}" data-filter="full">全勤 (${sum.fullCount})</button>
+          <button class="filter-pill ${statusFilter === "partial" ? "active" : ""}" data-filter="partial">部分出勤 (${sum.partialCount})</button>
+          <button class="filter-pill ${statusFilter === "absent" ? "active" : ""}" data-filter="absent">未考勤 (${sum.absentCount})</button>
+        `;
+        pillsEl.querySelectorAll(".filter-pill").forEach((pill) => {
+          pill.addEventListener("click", () => {
+            statusFilter = pill.dataset.filter;
+            renderRollcallStudents(courseObj);
+          });
+        });
+
+        const kw = searchKeyword.trim().toLowerCase();
+        const gridEl = document.getElementById("studentGrid");
+        const filtered = state.students.map((stu, idx) => ({ stu, idx })).filter(({ stu }) => {
+          const st = getStudentCourseStatus(rec, stu.id);
+          if (statusFilter !== "all" && st.status !== statusFilter) return false;
+          if (kw && !stu.name.toLowerCase().includes(kw) && !stu.id.toLowerCase().includes(kw)) return false;
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          gridEl.innerHTML = `<div class="empty-course-box" style="grid-column:1/-1;">当前筛选条件下没有匹配的学生</div>`;
+          return;
+        }
+
+        gridEl.innerHTML = filtered.map(({ stu, idx }) => {
+          const st = getStudentCourseStatus(rec, stu.id);
+          let tagText = "未考勤";
+          if (st.status === "full") tagText = `全勤 ${st.attended.length}/${rec.sections.length}`;
+          else if (st.status === "partial") tagText = `到${st.attended.length}/${rec.sections.length} · 缺${st.missing.join(",")}`;
+
+          const chipsHtml = rec.sections.map((sec) => {
+            const isOn = st.attended.includes(sec);
+            return `<button type="button" class="sec-chip ${isOn ? "checked" : ""}" data-sec="${sec}" title="点击单独切换${sec}节">${isOn ? "✓" : ""}${escapeHtml(sec)}</button>`;
+          }).join("");
+
+          return `
+            <div class="student-card state-${st.status}" data-student-id="${stu.id}">
+              <div class="student-main">
+                <div class="student-title-row">
+                  <span class="student-index">${String(idx + 1).padStart(2, "0")}</span>
+                  <span class="student-name">${escapeHtml(stu.name)}</span>
+                  <span class="status-tag ${st.status}">${tagText}</span>
+                </div>
+                <div class="student-id">
+                  <span>${escapeHtml(stu.id)}</span>
+                  ${st.note ? `<span class="student-note-badge" title="${escapeHtml(st.note)}">📝 ${escapeHtml(st.note)}</span>` : ""}
+                  ${st.updatedBy ? `<span class="student-op-badge" title="最后操作班委">${escapeHtml(st.updatedBy)}</span>` : ""}
+                </div>
+              </div>
+              <div class="student-right">
+                <div class="sec-chips">${chipsHtml}</div>
+                <button type="button" class="note-btn ${st.note ? "has-note" : ""}" data-note-btn="1" title="添加/修改备注">✎</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        gridEl.querySelectorAll(".student-card").forEach((card) => {
+          const sid = card.dataset.studentId;
+
+          // 点击主体：切换全勤 <-> 未考勤（保留已有备注）
+          card.addEventListener("click", (e) => {
+            if (e.target.closest("[data-sec]") || e.target.closest("[data-note-btn]")) return;
+            const activeRec = ensureLocalRecord(courseObj);
+            const st = getStudentCourseStatus(activeRec, sid);
+            const nextAttended = st.status === "full" ? [] : [...activeRec.sections];
+            const opLabel = getOperatorLabel();
+            const prevNote = (activeRec.attendance[sid] && activeRec.attendance[sid].note) || "";
+
+            activeRec.attendance[sid] = {
+              attended: nextAttended,
+              note: prevNote,
+              updatedBy: opLabel,
+              updatedAt: new Date().toISOString()
+            };
+            saveState();
+            renderRollcallView();
+
+            enqueueAndRunCloudOp("rpc_set_student_attendance", () => ({
+              p_session: buildSessionPayload(activeRec),
+              p_student_id: sid,
+              p_attended: nextAttended,
+              p_note: prevNote,
+              p_update_note: false,
+              p_operator: opLabel
+            }));
+          });
+
+          // 点击单个小节胶囊：小节级原子并发切换
+          card.querySelectorAll("[data-sec]").forEach((chip) => {
+            chip.addEventListener("click", (e) => {
+              e.stopPropagation();
+              const sec = chip.dataset.sec;
+              const activeRec = ensureLocalRecord(courseObj);
+              const prev = activeRec.attendance[sid] || { attended: [], note: "" };
+              const set = new Set(prev.attended || []);
+              const nextChecked = !set.has(sec);
+              if (nextChecked) set.add(sec);
+              else set.delete(sec);
+
+              const opLabel = getOperatorLabel();
+              activeRec.attendance[sid] = {
+                attended: activeRec.sections.filter((s) => set.has(s)),
+                note: prev.note || "",
+                updatedBy: opLabel,
+                updatedAt: new Date().toISOString()
+              };
+              saveState();
+              renderRollcallView();
+
+              enqueueAndRunCloudOp("rpc_toggle_section", () => ({
+                p_session: buildSessionPayload(activeRec),
+                p_student_id: sid,
+                p_section: sec,
+                p_checked: nextChecked,
+                p_operator: opLabel
+              }));
+            });
+          });
+
+          card.querySelector("[data-note-btn]").addEventListener("click", (e) => {
+            e.stopPropagation();
+            openNoteModal(courseObj, sid);
+          });
+        });
+      }
+
+      function renderAuditLogsPanel() {
+        const panel = document.getElementById("auditPanel");
+        const countEl = document.getElementById("auditCountSpan");
+        const listEl = document.getElementById("auditLogList");
+        if (!isCloudActive()) {
+          panel.style.display = "none";
+          return;
+        }
+        panel.style.display = "block";
+        countEl.textContent = auditLogs.length;
+        if (auditLogs.length === 0) {
+          listEl.innerHTML = `<div style="font-size:12px;color:var(--text-muted);padding:8px;">暂无云端协同操作日志</div>`;
+          return;
+        }
+        listEl.innerHTML = auditLogs.map((log) => `
+          <div class="audit-row">
+            <div>
+              <strong>${escapeHtml(log.operator_name || "班委")}</strong>
+              <span style="color:var(--primary);font-weight:600;margin:0 4px;">${escapeHtml(log.action)}</span>
+              <span style="color:var(--text-secondary);">${escapeHtml(log.detail || "")}</span>
+            </div>
+            <span style="color:var(--text-muted);">${formatTimeLabel(log.created_at)}</span>
+          </div>
+        `).join("");
+      }
+
+      // ============================================================
+      // 渲染：历史记录视图
+      // ============================================================
+      function renderHistoryView() {
+        const year = calMonthDate.getFullYear();
+        const month = calMonthDate.getMonth();
+        document.getElementById("calMonthLabel").textContent = `${year}年${month + 1}月`;
+
+        const recordDates = new Set(Object.values(state.records).map((r) => r.date));
+        const firstDay = new Date(year, month, 1);
+        const startOffset = (firstDay.getDay() === 0 ? 7 : firstDay.getDay()) - 1;
+        const startDate = new Date(year, month, 1 - startOffset);
+
+        const grid = document.getElementById("calGrid");
+        let html = "";
+        for (let i = 0; i < 42; i++) {
+          const d = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
+          const ds = formatDate(d);
+          const inMonth = d.getMonth() === month;
+          const hasRec = recordDates.has(ds);
+          const isSel = historySelectedDate === ds;
+          html += `
+            <button type="button" class="cal-day ${inMonth ? "" : "other-month"} ${hasRec ? "has-record" : ""} ${isSel ? "selected" : ""}" data-cal-date="${ds}">
+              <span>${d.getDate()}</span>
+              ${hasRec ? `<span class="cal-dot"></span>` : ""}
+            </button>
+          `;
+        }
+        grid.innerHTML = html;
+
+        grid.querySelectorAll("[data-cal-date]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const ds = btn.dataset.calDate;
+            historySelectedDate = historySelectedDate === ds ? "" : ds;
+            renderHistoryView();
+          });
+        });
+
+        const listEl = document.getElementById("historyListContainer");
+        let allRecs = Object.entries(state.records).map(([key, rec]) => ({ key, rec }));
+        if (historySelectedDate) {
+          allRecs = allRecs.filter((item) => item.rec.date === historySelectedDate);
+        }
+
+        allRecs.sort((a, b) => {
+          if (a.rec.date !== b.rec.date) return b.rec.date.localeCompare(a.rec.date);
+          return (a.rec.bigSlot || "").localeCompare(b.rec.bigSlot || "");
+        });
+
+        if (allRecs.length === 0) {
+          listEl.innerHTML = `
+            <div class="panel" style="text-align:center;padding:36px;color:var(--text-muted);">
+              ${historySelectedDate ? `${historySelectedDate} 暂无考勤记录` : "暂无历史考勤记录，请先在“课堂点名”中点击学生进行记录。"}
+            </div>`;
+          return;
+        }
+
+        const grouped = new Map();
+        for (const item of allRecs) {
+          if (!grouped.has(item.rec.date)) grouped.set(item.rec.date, []);
+          grouped.get(item.rec.date).push(item);
+        }
+
+        listEl.innerHTML = Array.from(grouped.entries()).map(([dateStr, items]) => {
+          const wd = getWeekday(dateStr);
+          const wk = getWeekNumber(dateStr, state.termStartMonday);
+          const itemsHtml = items.map(({ key, rec }) => {
+            const sum = computeRecordSummary(rec);
+            return `
+              <div class="history-item">
+                <div class="history-item-info">
+                  <div class="history-item-title">${escapeHtml(rec.courseName)} <span style="font-weight:500;color:var(--text-muted);font-size:12px;">(${escapeHtml(rec.bigSlot)} · ${rec.sections.join(",")}节)</span></div>
+                  <div class="history-item-sub">👨‍🏫 ${escapeHtml(rec.teacher || "-")} · 📍 ${escapeHtml(rec.room || "-")}${rec.updatedBy ? ` · 👤 考勤人：${escapeHtml(rec.updatedBy)}` : ""}</div>
+                  <div class="history-item-stats">
+                    <span class="mini-badge full">全勤 ${sum.fullCount}人</span>
+                    <span class="mini-badge partial">部分出勤 ${sum.partialCount}人</span>
+                    <span class="mini-badge absent">缺勤 ${sum.absentCount}人</span>
+                    <span class="mini-badge" style="background:#eff6ff;color:#1d4ed8;">小节出勤率 ${(sum.rate * 100).toFixed(1)}%</span>
+                  </div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button class="btn btn-outline btn-sm" data-edit-rec="${key}">✏️ 编辑点名</button>
+                  <button class="btn btn-outline btn-sm" data-export-rec="${key}">📥 导出Excel</button>
+                  <button class="btn btn-danger-outline btn-sm" data-del-rec="${key}">删除</button>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          return `
+            <div class="history-date-group">
+              <div class="history-date-title">
+                <span>📅 ${dateStr} · ${WEEKDAY_NAMES[wd]}（第 ${wk} 周）</span>
+                <button class="btn btn-outline btn-sm" data-export-day="${dateStr}">导出当日Excel</button>
+              </div>
+              ${itemsHtml}
+            </div>
+          `;
+        }).join("");
+
+        listEl.querySelectorAll("[data-edit-rec]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const rec = state.records[btn.dataset.editRec];
+            if (!rec) return;
+            selectedDate = rec.date;
+            selectedCourseId = rec.courseId;
+            document.getElementById("showAllWeekCoursesChk").checked = true;
+            switchTab("rollcall");
+          });
+        });
+
+        listEl.querySelectorAll("[data-export-rec]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const rec = state.records[btn.dataset.exportRec];
+            if (!rec) return;
+            exportRecordsToExcel([rec], `测绘252_考勤_${rec.date}_${rec.courseName}`);
+          });
+        });
+
+        listEl.querySelectorAll("[data-export-day]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const ds = btn.dataset.exportDay;
+            const dayRecs = Object.values(state.records).filter((r) => r.date === ds);
+            exportRecordsToExcel(dayRecs, `测绘252_考勤_${ds}`);
+          });
+        });
+
+        listEl.querySelectorAll("[data-del-rec]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (!isAdminUser()) {
+              showToast("云端模式下仅班长管理员可删除考勤记录");
+              return;
+            }
+            const key = btn.dataset.delRec;
+            const rec = state.records[key];
+            if (!rec) return;
+            if (confirm(`确定要删除 ${rec.date}《${rec.courseName}》的考勤记录吗？删除前将自动保存至历史版本回收站。`)) {
+              if (!isCloudActive()) saveLocalSnapshot(rec, "删除/清空前自动备份");
+              delete state.records[key];
+              saveState();
+              renderHistoryView();
+              showToast("已删除该条考勤记录");
+              enqueueAndRunCloudOp("rpc_delete_session", () => ({
+                p_session_key: key,
+                p_operator: getOperatorLabel()
+              }));
+            }
+          });
+        });
+      }
+
+      // ============================================================
+      // 渲染：统计汇总与导出视图
+      // ============================================================
+      function getFilteredRecordsForStats() {
+        const start = document.getElementById("statsStartDate").value;
+        const end = document.getElementById("statsEndDate").value;
+        const courseFilter = document.getElementById("statsCourseFilter").value;
+
+        return Object.values(state.records).filter((r) => {
+          if (start && r.date < start) return false;
+          if (end && r.date > end) return false;
+          if (courseFilter !== "ALL" && r.courseName !== courseFilter) return false;
+          return true;
+        }).sort((a, b) => {
+          if (a.date !== b.date) return a.date.localeCompare(b.date);
+          return (a.bigSlot || "").localeCompare(b.bigSlot || "");
+        });
+      }
+
+      function computeStudentStats(recordsList) {
+        return state.students.map((stu, idx) => {
+          let courseCount = 0;
+          let fullCount = 0;
+          let partialCount = 0;
+          let absentCount = 0;
+          let expectedSections = 0;
+          let attendedSections = 0;
+          const notes = [];
+
+          for (const rec of recordsList) {
+            courseCount++;
+            expectedSections += rec.sections.length;
+            const st = getStudentCourseStatus(rec, stu.id);
+            if (st.status === "full") fullCount++;
+            else if (st.status === "partial") partialCount++;
+            else absentCount++;
+            attendedSections += st.attended.length;
+
+            if (st.note || st.status === "partial") {
+              const detailParts = [];
+              if (st.status === "partial") detailParts.push(`缺${st.missing.join(",")}节`);
+              if (st.note) detailParts.push(st.note);
+              notes.push(`${rec.date.slice(5)} ${rec.courseName}(${detailParts.join("·")})`);
+            }
+          }
+
+          const missingSections = expectedSections - attendedSections;
+          const rate = expectedSections > 0 ? attendedSections / expectedSections : 0;
+          return {
+            seq: idx + 1,
+            id: stu.id,
+            name: stu.name,
+            courseCount,
+            fullCount,
+            partialCount,
+            absentCount,
+            expectedSections,
+            attendedSections,
+            missingSections,
+            rate,
+            notesText: notes.join("；")
+          };
+        });
+      }
+
+      function renderStatsView() {
+        const selectEl = document.getElementById("statsCourseFilter");
+        const currentVal = selectEl.value || "ALL";
+        const courseNames = new Set(state.schedule.map((c) => c.name));
+        Object.values(state.records).forEach((r) => courseNames.add(r.courseName));
+        selectEl.innerHTML = `<option value="ALL">全部课程</option>` +
+          Array.from(courseNames).map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+        if (Array.from(selectEl.options).some((o) => o.value === currentVal)) {
+          selectEl.value = currentVal;
+        }
+
+        const recordsList = getFilteredRecordsForStats();
+        let rows = computeStudentStats(recordsList);
+        const sortBy = document.getElementById("statsSortBy").value;
+        if (sortBy === "rateAsc") rows.sort((a, b) => a.rate - b.rate || a.id.localeCompare(b.id));
+        else if (sortBy === "rateDesc") rows.sort((a, b) => b.rate - a.rate || a.id.localeCompare(b.id));
+        else if (sortBy === "absentDesc") rows.sort((a, b) => b.missingSections - a.missingSections || a.id.localeCompare(b.id));
+
+        const totalExp = rows.reduce((s, r) => s + r.expectedSections, 0);
+        const totalAtt = rows.reduce((s, r) => s + r.attendedSections, 0);
+        const overallRate = totalExp > 0 ? ((totalAtt / totalExp) * 100).toFixed(1) + "%" : "-";
+
+        document.getElementById("statsSummaryMeta").textContent =
+          `当前统计范围共 ${recordsList.length} 次课程考勤，全班累计应到 ${totalExp} 小节，实到 ${totalAtt} 小节，整体小节出勤率 ${overallRate}`;
+
+        const tbody = document.getElementById("statsTableBody");
+        if (recordsList.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="12" style="padding:30px;color:var(--text-muted);">当前筛选范围内暂无考勤记录</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = rows.map((r, i) => {
+          const pct = (r.rate * 100).toFixed(1) + "%";
+          const rateCls = r.rate >= 0.9 ? "rate-high" : (r.rate >= 0.7 ? "rate-mid" : "rate-low");
+          return `
+            <tr>
+              <td>${i + 1}</td>
+              <td>${escapeHtml(r.id)}</td>
+              <td style="font-weight:700;">${escapeHtml(r.name)}</td>
+              <td>${r.courseCount}</td>
+              <td style="color:var(--full);font-weight:600;">${r.fullCount}</td>
+              <td style="color:var(--partial);font-weight:600;">${r.partialCount}</td>
+              <td style="color:var(--absent);font-weight:600;">${r.absentCount}</td>
+              <td>${r.expectedSections}</td>
+              <td>${r.attendedSections}</td>
+              <td>${r.missingSections}</td>
+              <td><span class="rate-pill ${rateCls}">${pct}</span></td>
+              <td class="text-left" style="max-width:260px;font-size:12px;color:var(--text-secondary);">${escapeHtml(r.notesText || "-")}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      // ============================================================
+      // Excel 导出组装逻辑（含考勤人协同留痕）
+      // ============================================================
+      function buildAttendanceSheets(recordsList) {
+        const sortedRecords = [...recordsList].sort((a, b) => {
+          if (a.date !== b.date) return a.date.localeCompare(b.date);
+          return (a.bigSlot || "").localeCompare(b.bigSlot || "");
+        });
+
+        const studentStats = computeStudentStats(sortedRecords);
+
+        // Sheet 1: 考勤总览汇总
+        const sheet1Rows = [
+          [
+            { v: "序号", s: 1 },
+            { v: "学号", s: 1 },
+            { v: "姓名", s: 1 },
+            { v: "统计课次", s: 1 },
+            { v: "全勤次数", s: 1 },
+            { v: "部分出勤次数", s: 1 },
+            { v: "全缺勤次数", s: 1 },
+            { v: "应到小节总数", s: 1 },
+            { v: "实到小节总数", s: 1 },
+            { v: "缺席小节总数", s: 1 },
+            { v: "小节出勤率", s: 1 },
+            { v: "部分出勤及备注说明", s: 1 }
+          ]
+        ];
+
+        let sumFull = 0, sumPart = 0, sumAbs = 0, sumExp = 0, sumAtt = 0, sumMis = 0;
+        for (const r of studentStats) {
+          sumFull += r.fullCount;
+          sumPart += r.partialCount;
+          sumAbs += r.absentCount;
+          sumExp += r.expectedSections;
+          sumAtt += r.attendedSections;
+          sumMis += r.missingSections;
+
+          const rateStyle = r.rate >= 0.9 ? 2 : (r.rate >= 0.7 ? 3 : 4);
+          sheet1Rows.push([
+            { v: r.seq, s: 9, t: "n" },
+            { v: r.id, s: 9, t: "str" },
+            { v: r.name, s: 9, t: "str" },
+            { v: r.courseCount, s: 9, t: "n" },
+            { v: r.fullCount, s: 9, t: "n" },
+            { v: r.partialCount, s: 9, t: "n" },
+            { v: r.absentCount, s: 9, t: "n" },
+            { v: r.expectedSections, s: 9, t: "n" },
+            { v: r.attendedSections, s: 9, t: "n" },
+            { v: r.missingSections, s: 9, t: "n" },
+            { v: r.rate, s: 6, t: "n" },
+            { v: r.notesText || "", s: r.partialCount > 0 ? rateStyle : 5, t: "str" }
+          ]);
+        }
+
+        const totalRate = sumExp > 0 ? sumAtt / sumExp : 0;
+        sheet1Rows.push([
+          { v: "合计", s: 7 },
+          { v: `共${studentStats.length}人`, s: 7 },
+          { v: "全班汇总", s: 7 },
+          { v: sortedRecords.length, s: 7, t: "n" },
+          { v: sumFull, s: 7, t: "n" },
+          { v: sumPart, s: 7, t: "n" },
+          { v: sumAbs, s: 7, t: "n" },
+          { v: sumExp, s: 7, t: "n" },
+          { v: sumAtt, s: 7, t: "n" },
+          { v: sumMis, s: 7, t: "n" },
+          { v: totalRate, s: 8, t: "n" },
+          { v: `统计课次：${sortedRecords.length}次`, s: 7 }
+        ]);
+
+        // Sheet 2: 逐日逐课矩阵表
+        const matrixHeader = [
+          { v: "序号", s: 1 },
+          { v: "学号", s: 1 },
+          { v: "姓名", s: 1 }
+        ];
+        const matrixWidths = [7, 15, 11];
+        for (const rec of sortedRecords) {
+          const wdShort = WEEKDAY_SHORT[rec.weekday] || "";
+          const opText = rec.updatedBy ? ` · 考勤人:${rec.updatedBy}` : "";
+          const label = `${rec.date} ${wdShort}${opText}\n${rec.courseName}(${rec.sections.join(",")}节)`;
+          matrixHeader.push({ v: label, s: 1 });
+          matrixWidths.push(24);
+        }
+
+        const sheet2Rows = [matrixHeader];
+        state.students.forEach((stu, idx) => {
+          const row = [
+            { v: idx + 1, s: 9, t: "n" },
+            { v: stu.id, s: 9, t: "str" },
+            { v: stu.name, s: 9, t: "str" }
+          ];
+          for (const rec of sortedRecords) {
+            const st = getStudentCourseStatus(rec, stu.id);
+            let cellText = "";
+            let cellStyle = 4;
+            if (st.status === "full") {
+              cellText = `全勤(${st.attended.length}/${rec.sections.length})`;
+              cellStyle = 2;
+            } else if (st.status === "partial") {
+              cellText = `部分(${st.attended.length}/${rec.sections.length} 到:${st.attended.join(",")} 缺:${st.missing.join(",")})`;
+              cellStyle = 3;
+            } else {
+              cellText = `缺勤(0/${rec.sections.length})`;
+              cellStyle = 4;
+            }
+            if (st.note) cellText += ` [${st.note}]`;
+            row.push({ v: cellText, s: cellStyle, t: "str" });
+          }
+          sheet2Rows.push(row);
+        });
+
+        // Sheet 3: 小节考勤明细表（含考勤人 & 最后更新时间）
+        const sheet3Rows = [
+          [
+            { v: "日期", s: 1 },
+            { v: "星期", s: 1 },
+            { v: "教学周", s: 1 },
+            { v: "课程名称", s: 1 },
+            { v: "大节时段", s: 1 },
+            { v: "课程应到小节", s: 1 },
+            { v: "学号", s: 1 },
+            { v: "姓名", s: 1 },
+            { v: "考勤状态", s: 1 },
+            { v: "实到小节数", s: 1 },
+            { v: "应到小节数", s: 1 },
+            { v: "已到小节明细", s: 1 },
+            { v: "未到小节明细", s: 1 },
+            { v: "备注", s: 1 },
+            { v: "考勤人", s: 1 },
+            { v: "最后更新时间", s: 1 }
+          ]
+        ];
+
+        for (const rec of sortedRecords) {
+          const wdName = WEEKDAY_NAMES[rec.weekday] || "";
+          const allSecStr = rec.sections.join(",");
+          for (const stu of state.students) {
+            const st = getStudentCourseStatus(rec, stu.id);
+            const statusText = st.status === "full" ? "全勤" : (st.status === "partial" ? "部分出勤" : "缺勤");
+            const stStyle = st.status === "full" ? 2 : (st.status === "partial" ? 3 : 4);
+            const opName = st.updatedBy || rec.updatedBy || "";
+            const opTime = formatTimeLabel((rec.attendance && rec.attendance[stu.id] && rec.attendance[stu.id].updatedAt) || rec.updatedAt);
+            sheet3Rows.push([
+              { v: rec.date, s: 9 },
+              { v: wdName, s: 9 },
+              { v: `第${rec.weekNum}周`, s: 9 },
+              { v: rec.courseName, s: 5 },
+              { v: `${rec.bigSlot || ""} ${rec.time || ""}`.trim(), s: 5 },
+              { v: allSecStr, s: 9 },
+              { v: stu.id, s: 9 },
+              { v: stu.name, s: 9 },
+              { v: statusText, s: stStyle },
+              { v: st.attended.length, s: 9, t: "n" },
+              { v: rec.sections.length, s: 9, t: "n" },
+              { v: st.attended.join(",") || "-", s: 9 },
+              { v: st.missing.join(",") || "-", s: 9 },
+              { v: st.note || "", s: 5 },
+              { v: opName, s: 9 },
+              { v: opTime, s: 9 }
+            ]);
+          }
+        }
+
+        return [
+          {
+            name: "考勤总览汇总",
+            rows: sheet1Rows,
+            colWidths: [7, 15, 11, 10, 10, 13, 11, 13, 13, 13, 12, 34]
+          },
+          {
+            name: "逐日逐课矩阵表",
+            rows: sheet2Rows,
+            colWidths: matrixWidths
+          },
+          {
+            name: "小节考勤明细表",
+            rows: sheet3Rows,
+            colWidths: [12, 9, 9, 22, 18, 13, 15, 11, 11, 11, 11, 14, 14, 20, 14, 16]
+          }
+        ];
+      }
+
+      function exportRecordsToExcel(recordsList, fileBaseName) {
+        if (!recordsList || recordsList.length === 0) {
+          showToast("暂无可导出的考勤记录");
+          return;
+        }
+        const sheets = buildAttendanceSheets(recordsList);
+        XlsxBuilder.downloadXlsx(fileBaseName, sheets);
+        showToast(`已导出 Excel：${fileBaseName}.xlsx`);
+      }
+
+      // ============================================================
+      // 弹窗与交互绑定
+      // ============================================================
+      function openModal(id) {
+        document.getElementById(id).classList.add("open");
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("open");
+      }
+
+      function openIdentityModal(forceCloudPinPrompt) {
+        document.getElementById("opRoleTitleInput").value = cloudCfg.operatorRoleTitle || "班长";
+        document.getElementById("opNameInput").value = cloudCfg.operatorName || "";
+        document.getElementById("opPinInput").value = cloudCfg.pin || "";
+        const showPin = cloudCfg.mode === "cloud" || forceCloudPinPrompt;
+        document.getElementById("cloudPinFieldWrap").style.display = showPin ? "flex" : "none";
+        document.getElementById("switchToLocalBtn").style.display = showPin ? "inline-flex" : "none";
+        openModal("identityModal");
+      }
+
+      function openNoteModal(courseObj, studentId) {
+        activeNoteCourseObj = courseObj;
+        activeNoteStudentId = studentId;
+        const stu = state.students.find((s) => s.id === studentId);
+        const rec = state.records[makeRecordKey(selectedDate, courseObj.id)];
+        const prevNote = rec && rec.attendance[studentId] ? (rec.attendance[studentId].note || "") : "";
+        document.getElementById("noteModalTitle").textContent = `${stu ? stu.name : studentId} · 考勤备注`;
+        document.getElementById("noteInput").value = prevNote;
+        openModal("noteModal");
+      }
+
+      function openSettingsModal() {
+        document.getElementById("cloudUrlInput").value = cloudCfg.url || "";
+        document.getElementById("cloudAnonKeyInput").value = cloudCfg.anonKey || "";
+        document.getElementById("cloudPinInput").value = cloudCfg.pin || "";
+        document.getElementById("cloudRoleModeSelect").value = cloudCfg.mode || "local";
+
+        const isCloudAdm = isCloudActive() && cloudCfg.authRole === "admin";
+        document.getElementById("pinManageBlock").style.display = isCloudAdm ? "block" : "none";
+        document.getElementById("uploadLocalToCloudBtn").style.display = isCloudAdm ? "inline-flex" : "none";
+
+        document.getElementById("termStartInput").value = state.termStartMonday;
+        document.getElementById("studentCountLabel").textContent = state.students.length;
+        document.getElementById("bulkStudentsTextarea").value =
+          state.students.map((s) => `${s.id},${s.name}`).join("\n");
+
+        const dutyEl = document.getElementById("dutyRosterEditor");
+        dutyEl.innerHTML = state.schedule.map((c) => {
+          const curDuty = (state.dutyRoster && state.dutyRoster[c.id]) || "";
+          return `
+            <div class="duty-row">
+              <span>${WEEKDAY_SHORT[c.weekday]}·${escapeHtml(c.name)}</span>
+              <input type="text" data-duty-course="${c.id}" value="${escapeHtml(curDuty)}" placeholder="如 班长/学委" />
+            </div>
+          `;
+        }).join("");
+
+        openModal("settingsModal");
+      }
+
+      // ============================================================
+      // 历史版本与误删回收站逻辑
+      // ============================================================
+      function saveLocalSnapshot(rec, reason) {
+        if (!rec) return null;
+        const key = makeRecordKey(rec.date, rec.courseId);
+        const sum = computeRecordSummary(rec);
+        const people = sum.fullCount + sum.partialCount;
+        const entriesData = Object.entries(rec.attendance || {}).map(([sid, v]) => ({
+          student_id: sid,
+          attended_sections: v.attended || [],
+          note: v.note || "",
+          updated_by: v.updatedBy || ""
+        }));
+        const snap = {
+          id: Date.now() + Math.floor(Math.random() * 1000),
+          session_key: key,
+          date: rec.date,
+          course_name: rec.courseName,
+          reason: reason || "手动存档",
+          operator_name: getOperatorLabel(),
+          summary_text: `已到 ${people} 人 · 累计 ${sum.attendedSections} 小节`,
+          session_data: JSON.parse(JSON.stringify(rec)),
+          entries_data: entriesData,
+          created_at: new Date().toISOString()
+        };
+        if (!Array.isArray(state.snapshots)) state.snapshots = [];
+        state.snapshots.unshift(snap);
+        if (state.snapshots.length > 50) state.snapshots = state.snapshots.slice(0, 50);
+        saveState();
+        return snap;
+      }
+
+      function restoreLocalSnapshot(snapId) {
+        const snap = (state.snapshots || []).find((s) => String(s.id) === String(snapId));
+        if (!snap) return false;
+        const curRec = state.records[snap.session_key];
+        if (curRec) saveLocalSnapshot(curRec, "恢复前自动备份");
+        const restored = JSON.parse(JSON.stringify(snap.session_data));
+        restored.updatedBy = getOperatorLabel();
+        restored.updatedAt = new Date().toISOString();
+        state.records[snap.session_key] = restored;
+        saveState();
+        selectedDate = restored.date;
+        selectedCourseId = restored.courseId;
+        return true;
+      }
+
+      async function saveCurrentCourseSnapshot(reason) {
+        const key = selectedCourseId ? makeRecordKey(selectedDate, selectedCourseId) : "";
+        const rec = key ? state.records[key] : null;
+        if (!rec) {
+          showToast("当前课程尚未开始点名，请先勾选后再保存版本");
+          return false;
+        }
+        if (isCloudActive()) {
+          try {
+            await flushPendingOps();
+            await CloudClient.callRpc(cloudCfg.url, cloudCfg.anonKey, "rpc_save_snapshot", {
+              p_pin: cloudCfg.pin,
+              p_session_key: key,
+              p_reason: reason || "手动存档",
+              p_operator: getOperatorLabel()
+            });
+            showToast("已保存云端历史版本");
+            return true;
+          } catch (err) {
+            showToast("保存版本失败：" + err.message);
+            return false;
+          }
+        } else {
+          saveLocalSnapshot(rec, reason || "手动存档");
+          showToast("已保存本地历史版本");
+          return true;
+        }
+      }
+
+      async function openVersionsModal(scope) {
+        versionsScope = scope || (selectedCourseId ? "course" : "all");
+        document.querySelectorAll("#versionsScopePills .filter-pill").forEach((p) => {
+          p.classList.toggle("active", p.dataset.vscope === versionsScope);
+        });
+        openModal("versionsModal");
+        await refreshVersionsModalList();
+      }
+
+      async function refreshVersionsModalList() {
+        const bodyEl = document.getElementById("versionsListBody");
+        bodyEl.innerHTML = `<div style="text-align:center;padding:24px;color:var(--text-muted);">正在加载历史版本...</div>`;
+
+        const currentKey = selectedCourseId ? makeRecordKey(selectedDate, selectedCourseId) : "";
+        const filterKey = versionsScope === "course" ? currentKey : "";
+        let snapshots = [];
+
+        if (isCloudActive()) {
+          try {
+            const res = await CloudClient.callRpc(cloudCfg.url, cloudCfg.anonKey, "rpc_list_snapshots", {
+              p_pin: cloudCfg.pin,
+              p_session_key: filterKey || null
+            });
+            snapshots = (res && res.snapshots) || [];
+          } catch (err) {
+            bodyEl.innerHTML = `<div style="text-align:center;padding:24px;color:var(--absent);">加载云端版本失败：${escapeHtml(err.message)}</div>`;
+            return;
+          }
+        } else {
+          snapshots = (state.snapshots || []).filter((s) => !filterKey || s.session_key === filterKey);
+        }
+
+        if (snapshots.length === 0) {
+          bodyEl.innerHTML = `<div style="text-align:center;padding:28px;color:var(--text-muted);">暂无历史版本记录（点击“💾 存版本”或进行批量/删除操作时会自动生成）。</div>`;
+          return;
+        }
+
+        const stuNameMap = {};
+        state.students.forEach((s) => { stuNameMap[s.id] = s.name; });
+
+        bodyEl.innerHTML = snapshots.map((snap) => {
+          const allSecs = (snap.session_data && snap.session_data.sections) || [];
+          const entries = Array.isArray(snap.entries_data) ? snap.entries_data : [];
+          const entryMap = {};
+          entries.forEach((e) => { entryMap[e.student_id] = e; });
+
+          const detailLines = state.students.map((stu) => {
+            const ent = entryMap[stu.id];
+            const att = ent && Array.isArray(ent.attended_sections) ? ent.attended_sections : [];
+            const note = ent && ent.note ? ` [${ent.note}]` : "";
+            if (att.length === allSecs.length && allSecs.length > 0 && !note) return null;
+            const stText = att.length === 0 ? "未考勤" : `到 ${att.join(",")}`;
+            return `${stu.name}: ${stText}${note}`;
+          }).filter(Boolean);
+
+          const previewText = detailLines.length > 0
+            ? `非全勤/备注（${detailLines.length}人）：` + detailLines.join("；")
+            : "全班 30 人均为全勤且无特殊备注";
+
+          return `
+            <div class="history-item" style="margin-top:0;align-items:flex-start;">
+              <div class="history-item-info" style="flex:1;min-width:220px;">
+                <div class="history-item-title">
+                  ${escapeHtml(snap.date)} · ${escapeHtml(snap.course_name)}
+                  <span class="mini-badge partial" style="margin-left:4px;">${escapeHtml(snap.reason || "存档")}</span>
+                </div>
+                <div class="history-item-sub">
+                  📌 ${escapeHtml(snap.summary_text || "")} · 👤 ${escapeHtml(snap.operator_name || "")} · 🕒 ${formatTimeLabel(snap.created_at)}
+                </div>
+                <details style="margin-top:4px;font-size:12px;color:var(--text-secondary);">
+                  <summary style="cursor:pointer;color:var(--primary);">预览该版本明细</summary>
+                  <div style="margin-top:4px;padding:6px 8px;background:#fff;border:1px solid var(--border);border-radius:6px;line-height:1.5;">
+                    ${escapeHtml(previewText)}
+                  </div>
+                </details>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" data-restore-snap="${snap.id}">↩️ 恢复此版本</button>
+            </div>
+          `;
+        }).join("");
+
+        bodyEl.querySelectorAll("[data-restore-snap]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            if (!isAdminUser()) {
+              showToast("云端模式下仅班长管理员可恢复历史版本");
+              return;
+            }
+            const snapId = btn.dataset.restoreSnap;
+            if (!confirm("确定将考勤恢复到该历史版本吗？（系统会自动先备份当前状态，可随时再退回）")) return;
+
+            if (isCloudActive()) {
+              try {
+                const res = await CloudClient.callRpc(cloudCfg.url, cloudCfg.anonKey, "rpc_restore_snapshot", {
+                  p_pin: cloudCfg.pin,
+                  p_snapshot_id: Number(snapId),
+                  p_operator: getOperatorLabel()
+                });
+                await syncFromCloud(true);
+                if (res && res.session_key) {
+                  const parts = res.session_key.split("__");
+                  if (parts.length === 2) {
+                    selectedDate = parts[0];
+                    selectedCourseId = parts[1];
+                  }
+                }
+                closeModal("versionsModal");
+                switchTab("rollcall");
+                showToast("已成功恢复至所选历史版本！");
+              } catch (err) {
+                showToast("恢复失败：" + err.message);
+              }
+            } else {
+              if (restoreLocalSnapshot(snapId)) {
+                closeModal("versionsModal");
+                switchTab("rollcall");
+                showToast("已成功恢复至所选历史版本！");
+              }
+            }
+          });
+        });
+      }
+
+      function switchTab(tabName) {
+        activeTab = tabName;
+        document.querySelectorAll(".nav-tab").forEach((b) => {
+          b.classList.toggle("active", b.dataset.tab === tabName);
+        });
+        document.querySelectorAll(".view-section").forEach((sec) => {
+          sec.classList.toggle("active", sec.id === "view-" + tabName);
+        });
+        if (tabName === "rollcall") renderRollcallView();
+        else if (tabName === "history") renderHistoryView();
+        else if (tabName === "stats") renderStatsView();
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function bindEvents() {
+        document.querySelectorAll(".nav-tab").forEach((btn) => {
+          btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+        });
+
+        document.getElementById("syncStatusPill").addEventListener("click", () => {
+          if (isCloudActive()) syncFromCloud(true);
+          else openSettingsModal();
+        });
+
+        document.getElementById("manualSyncNowBtn").addEventListener("click", () => {
+          syncFromCloud(true).then((ok) => {
+            if (ok) showToast("已同步至云端最新状态");
+          });
+        });
+
+        document.getElementById("openIdentityBtn").addEventListener("click", () => {
+          openIdentityModal(false);
+        });
+
+        document.getElementById("openSettingsBtn").addEventListener("click", openSettingsModal);
+
+        document.getElementById("quickExportTodayBtn").addEventListener("click", () => {
+          const allRecs = Object.values(state.records);
+          if (allRecs.length === 0) {
+            showToast("还没有任何考勤记录，请先在页面上勾选点名");
+            return;
+          }
+          exportRecordsToExcel(allRecs, `测绘252_全部考勤记录_${formatDate(new Date())}`);
+        });
+
+        // 身份与口令登录
+        document.getElementById("switchToLocalBtn").addEventListener("click", () => {
+          cloudCfg.mode = "local";
+          saveCloudCfg();
+          updateHeaderBadges();
+          closeModal("identityModal");
+          renderRollcallView();
+          showToast("已切换为本地单机模式");
+        });
+
+        document.getElementById("saveIdentityBtn").addEventListener("click", async () => {
+          const roleTitle = document.getElementById("opRoleTitleInput").value.trim() || "班委";
+          const name = document.getElementById("opNameInput").value.trim();
+          const pin = document.getElementById("opPinInput").value.trim();
+          if (!name) {
+            showToast("请输入你的姓名，便于考勤留痕");
+            return;
+          }
+
+          cloudCfg.operatorRoleTitle = roleTitle;
+          cloudCfg.operatorName = name;
+
+          if (cloudCfg.mode === "cloud") {
+            if (!pin) {
+              showToast("请输入班委协同口令");
+              return;
+            }
+            try {
+              const res = await CloudClient.callRpc(cloudCfg.url, cloudCfg.anonKey, "rpc_auth_check", {
+                p_pin: pin
+              });
+              cloudCfg.pin = pin;
+              cloudCfg.authRole = res.role || "member";
+              saveCloudCfg();
+              closeModal("identityModal");
+              updateHeaderBadges();
+              await syncFromCloud(true);
+              showToast(`欢迎 ${getOperatorLabel()}（${cloudCfg.authRole === "admin" ? "班长管理员" : "班委协同"}）`);
+            } catch (err) {
+              showToast(String(err.message).includes("INVALID_PIN") ? "协同口令错误，请检查" : ("连接失败：" + err.message));
+            }
+            return;
+          }
+
+          saveCloudCfg();
+          updateHeaderBadges();
+          closeModal("identityModal");
+          showToast(`当前操作身份：${getOperatorLabel()}`);
+        });
+
+        // 日期控制
+        document.getElementById("rollDateInput").addEventListener("change", (e) => {
+          if (e.target.value) {
+            selectedDate = e.target.value;
+            renderRollcallView();
+          }
+        });
+        document.getElementById("prevDayBtn").addEventListener("click", () => {
+          selectedDate = addDays(selectedDate, -1);
+          renderRollcallView();
+        });
+        document.getElementById("todayBtn").addEventListener("click", () => {
+          selectedDate = formatDate(new Date());
+          renderRollcallView();
+        });
+        document.getElementById("nextDayBtn").addEventListener("click", () => {
+          selectedDate = addDays(selectedDate, 1);
+          renderRollcallView();
+        });
+        document.getElementById("showAllWeekCoursesChk").addEventListener("change", () => {
+          renderRollcallView();
+        });
+
+        document.getElementById("studentSearchInput").addEventListener("input", (e) => {
+          searchKeyword = e.target.value;
+          const courses = getCoursesForDate(selectedDate, document.getElementById("showAllWeekCoursesChk").checked);
+          const cur = courses.find((c) => c.id === selectedCourseId);
+          if (cur) renderRollcallStudents(cur);
+        });
+
+        // 一键全员全勤
+        document.getElementById("markAllPresentBtn").addEventListener("click", () => {
+          const courses = getCoursesForDate(selectedDate, document.getElementById("showAllWeekCoursesChk").checked);
+          const cur = courses.find((c) => c.id === selectedCourseId);
+          if (!cur) return;
+          const prevRec = state.records[makeRecordKey(selectedDate, cur.id)];
+          if (!isCloudActive() && prevRec && Object.keys(prevRec.attendance || {}).length > 0) {
+            saveLocalSnapshot(prevRec, "全员全勤前自动备份");
+          }
+          const rec = ensureLocalRecord(cur);
+          const opLabel = getOperatorLabel();
+          for (const stu of state.students) {
+            const prevNote = (rec.attendance[stu.id] && rec.attendance[stu.id].note) || "";
+            rec.attendance[stu.id] = {
+              attended: [...rec.sections],
+              note: prevNote,
+              updatedBy: opLabel,
+              updatedAt: new Date().toISOString()
+            };
+          }
+          saveState();
+          renderRollcallView();
+          showToast("已将全班设为全勤");
+
+          enqueueAndRunCloudOp("rpc_batch_session", () => ({
+            p_session: buildSessionPayload(rec),
+            p_mode: "all_full",
+            p_section: "",
+            p_checked: true,
+            p_student_ids: state.students.map((s) => s.id),
+            p_operator: opLabel
+          }));
+        });
+
+        // 清空本课
+        document.getElementById("clearCourseBtn").addEventListener("click", () => {
+          if (!isAdminUser()) {
+            showToast("云端模式下仅班长管理员可清空整节记录");
+            return;
+          }
+          const courses = getCoursesForDate(selectedDate, document.getElementById("showAllWeekCoursesChk").checked);
+          const cur = courses.find((c) => c.id === selectedCourseId);
+          if (!cur) return;
+          if (!confirm(`确定清空 ${selectedDate}《${cur.name}》的全部考勤记录吗？（清空前会自动保存到历史版本回收站）`)) return;
+          const key = makeRecordKey(selectedDate, cur.id);
+          if (!isCloudActive() && state.records[key]) {
+            saveLocalSnapshot(state.records[key], "删除/清空前自动备份");
+          }
+          delete state.records[key];
+          saveState();
+          renderRollcallView();
+          showToast("已清空本节课考勤");
+
+          enqueueAndRunCloudOp("rpc_delete_session", () => ({
+            p_session_key: key,
+            p_operator: getOperatorLabel()
+          }));
+        });
+
+        // 导出本课
+        document.getElementById("exportSingleCourseBtn").addEventListener("click", () => {
+          const courses = getCoursesForDate(selectedDate, document.getElementById("showAllWeekCoursesChk").checked);
+          const cur = courses.find((c) => c.id === selectedCourseId);
+          if (!cur) return;
+          const rec = state.records[makeRecordKey(selectedDate, cur.id)];
+          if (!rec) {
+            showToast("本节课尚未进行点名，无法导出");
+            return;
+          }
+          exportRecordsToExcel([rec], `测绘252_${rec.date}_${rec.courseName}`);
+        });
+
+        // 历史版本与回收站按钮
+        document.getElementById("saveVersionBtn").addEventListener("click", async () => {
+          const reason = prompt("请输入版本说明（可留空，默认：手动存档）：", "课后复核存档");
+          if (reason === null) return;
+          await saveCurrentCourseSnapshot(reason || "手动存档");
+        });
+        document.getElementById("openCourseVersionsBtn").addEventListener("click", () => {
+          openVersionsModal("course");
+        });
+        document.getElementById("openRecycleBinBtn").addEventListener("click", () => {
+          openVersionsModal("all");
+        });
+        document.querySelectorAll("#versionsScopePills .filter-pill").forEach((pill) => {
+          pill.addEventListener("click", () => {
+            versionsScope = pill.dataset.vscope;
+            document.querySelectorAll("#versionsScopePills .filter-pill").forEach((p) => {
+              p.classList.toggle("active", p.dataset.vscope === versionsScope);
+            });
+            refreshVersionsModalList();
+          });
+        });
+        document.getElementById("modalSaveVersionNowBtn").addEventListener("click", async () => {
+          const ok = await saveCurrentCourseSnapshot("手动存档");
+          if (ok) await refreshVersionsModalList();
+        });
+
+        // 备注弹窗
+        document.querySelectorAll("#quickNoteTags .quick-tag").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.getElementById("noteInput").value = btn.dataset.note;
+          });
+        });
+        document.getElementById("saveNoteBtn").addEventListener("click", () => {
+          if (!activeNoteCourseObj || !activeNoteStudentId) return;
+          const rec = ensureLocalRecord(activeNoteCourseObj);
+          const prev = rec.attendance[activeNoteStudentId] || { attended: [], note: "" };
+          const nextNote = document.getElementById("noteInput").value.trim();
+          const opLabel = getOperatorLabel();
+
+          rec.attendance[activeNoteStudentId] = {
+            attended: prev.attended || [],
+            note: nextNote,
+            updatedBy: opLabel,
+            updatedAt: new Date().toISOString()
+          };
+          saveState();
+          closeModal("noteModal");
+          renderRollcallView();
+          showToast("备注已保存");
+
+          // p_attended 传 null：只更新备注，不覆盖他人同步的小节出勤
+          enqueueAndRunCloudOp("rpc_set_student_attendance", () => ({
+            p_session: buildSessionPayload(rec),
+            p_student_id: activeNoteStudentId,
+            p_attended: null,
+            p_note: nextNote,
+            p_update_note: true,
+            p_operator: opLabel
+          }));
+        });
+
+        // 添加临时/补课/实习
+        document.getElementById("openAddCourseModalBtn").addEventListener("click", () => {
+          openModal("addCourseModal");
+        });
+        document.getElementById("fillPracticePresetBtn").addEventListener("click", () => {
+          document.getElementById("customCourseName").value = "数字地形测量学2实习";
+          document.getElementById("customBigSlot").value = "实践实习";
+          document.getElementById("customTime").value = "全天实习";
+          document.getElementById("customTeacher").value = "赵同龙,李德伟,张国建";
+          document.getElementById("customRoom").value = "校内/实训场地";
+          document.getElementById("customSections").value = "上午,下午";
+        });
+        document.getElementById("saveCustomCourseBtn").addEventListener("click", () => {
+          const name = document.getElementById("customCourseName").value.trim();
+          const secRaw = document.getElementById("customSections").value.trim();
+          if (!name) {
+            showToast("请输入课程或活动名称");
+            return;
+          }
+          const sections = secRaw.split(/[,，\s]+/).map((s) => s.trim()).filter(Boolean);
+          if (sections.length === 0) {
+            showToast("请至少填写一个有效小节");
+            return;
+          }
+          const customId = "custom-" + Date.now();
+          const customObj = {
+            id: customId,
+            weekday: getWeekday(selectedDate),
+            bigSlot: document.getElementById("customBigSlot").value.trim() || "临时考勤",
+            time: document.getElementById("customTime").value.trim(),
+            name,
+            teacher: document.getElementById("customTeacher").value.trim(),
+            room: document.getElementById("customRoom").value.trim(),
+            sections,
+            isCustom: true
+          };
+          const rec = ensureLocalRecord(customObj);
+          saveState();
+          selectedCourseId = customId;
+          closeModal("addCourseModal");
+          renderRollcallView();
+          showToast(`已创建临时考勤：${name}`);
+
+          enqueueAndRunCloudOp("rpc_ensure_session", () => ({
+            p_session: buildSessionPayload(rec),
+            p_operator: getOperatorLabel()
+          }));
+        });
+
+        // 日历翻月
+        document.getElementById("calPrevMonthBtn").addEventListener("click", () => {
+          calMonthDate = new Date(calMonthDate.getFullYear(), calMonthDate.getMonth() - 1, 1);
+          renderHistoryView();
+        });
+        document.getElementById("calNextMonthBtn").addEventListener("click", () => {
+          calMonthDate = new Date(calMonthDate.getFullYear(), calMonthDate.getMonth() + 1, 1);
+          renderHistoryView();
+        });
+        document.getElementById("clearHistoryDateFilterBtn").addEventListener("click", () => {
+          historySelectedDate = "";
+          renderHistoryView();
+        });
+
+        // 统计筛选与导出
+        ["statsStartDate", "statsEndDate", "statsCourseFilter", "statsSortBy"].forEach((id) => {
+          document.getElementById(id).addEventListener("change", renderStatsView);
+        });
+        document.getElementById("resetStatsFilterBtn").addEventListener("click", () => {
+          document.getElementById("statsStartDate").value = "";
+          document.getElementById("statsEndDate").value = "";
+          document.getElementById("statsCourseFilter").value = "ALL";
+          document.getElementById("statsSortBy").value = "id";
+          renderStatsView();
+        });
+        document.getElementById("exportFilteredExcelBtn").addEventListener("click", () => {
+          const list = getFilteredRecordsForStats();
+          exportRecordsToExcel(list, `测绘252_考勤统计_${formatDate(new Date())}`);
+        });
+        document.getElementById("exportAllExcelBtn").addEventListener("click", () => {
+          exportRecordsToExcel(Object.values(state.records), `测绘252_全学期考勤总表_${formatDate(new Date())}`);
+        });
+
+        // 设置弹窗：连接云端
+        document.getElementById("connectCloudBtn").addEventListener("click", async () => {
+          const url = normalizeSupabaseUrl(document.getElementById("cloudUrlInput").value);
+          const anonKey = document.getElementById("cloudAnonKeyInput").value.trim();
+          const pin = document.getElementById("cloudPinInput").value.trim();
+          const mode = document.getElementById("cloudRoleModeSelect").value;
+          if (url) document.getElementById("cloudUrlInput").value = url;
+
+          if (mode === "local") {
+            cloudCfg.mode = "local";
+            saveCloudCfg();
+            updateHeaderBadges();
+            closeModal("settingsModal");
+            renderRollcallView();
+            showToast("已切换为本地单机模式");
+            return;
+          }
+
+          if (!url || !anonKey || !pin) {
+            showToast("请完整填写 Project URL、Anon Key 和口令");
+            return;
+          }
+
+          try {
+            const res = await CloudClient.callRpc(url, anonKey, "rpc_auth_check", { p_pin: pin });
+            cloudCfg.mode = "cloud";
+            cloudCfg.url = url;
+            cloudCfg.anonKey = anonKey;
+            cloudCfg.pin = pin;
+            cloudCfg.authRole = res.role || "member";
+            saveCloudCfg();
+            syncStatus = "online";
+            updateHeaderBadges();
+            await syncFromCloud(true);
+            openSettingsModal();
+            showToast(`云端连接成功（${cloudCfg.authRole === "admin" ? "班长管理员" : "班委协同"}）`);
+          } catch (err) {
+            showToast(String(err.message).includes("INVALID_PIN") ? "口令错误（默认管理员 252888 / 班委 252666）" : ("连接失败：" + err.message));
+          }
+        });
+
+        // 复制班委邀请链接
+        document.getElementById("copyInviteLinkBtn").addEventListener("click", async () => {
+          const url = (document.getElementById("cloudUrlInput").value || cloudCfg.url).trim();
+          const anonKey = (document.getElementById("cloudAnonKeyInput").value || cloudCfg.anonKey).trim();
+          if (!url || !anonKey) {
+            showToast("请先填写 Project URL 和 Anon Key");
+            return;
+          }
+          const token = InviteCodec.encode(url, anonKey);
+          const baseHref = window.location.href.split("#")[0];
+          const inviteUrl = `${baseHref}#cloud=${token}`;
+          const shareText = `【测绘252班委协同考勤】点击链接即可进入班级考勤系统：${inviteUrl} （进入后选择你的职务姓名，输入班委口令即可同步点名）`;
+
+          try {
+            await navigator.clipboard.writeText(shareText);
+            showToast("已复制班委邀请链接与提示文案到剪贴板！");
+          } catch (e) {
+            prompt("请复制下方内容发到班委群：", shareText);
+          }
+        });
+
+        // 上传本地记录到云端
+        document.getElementById("uploadLocalToCloudBtn").addEventListener("click", async () => {
+          if (!isCloudActive() || !isAdminUser()) return;
+          const localRecs = Object.values(state.records);
+          if (localRecs.length === 0) {
+            showToast("当前没有可上传的本地考勤记录");
+            return;
+          }
+          if (!confirm(`确认将本地的 ${localRecs.length} 条课程考勤记录合并上传到云端吗？`)) return;
+          try {
+            const payloadRecs = localRecs.map((r) => ({
+              ...buildSessionPayload(r),
+              updated_by: r.updatedBy || getOperatorLabel(),
+              attendance: r.attendance || {}
+            }));
+            const res = await CloudClient.callRpc(cloudCfg.url, cloudCfg.anonKey, "rpc_bulk_import_records", {
+              p_pin: cloudCfg.pin,
+              p_records: payloadRecs,
+              p_operator: getOperatorLabel()
+            });
+            await syncFromCloud(true);
+            showToast(`已成功合并上传 ${res.imported || localRecs.length} 条记录到云端`);
+          } catch (err) {
+            showToast("上传失败：" + err.message);
+          }
+        });
+
+        // 修改口令
+        document.getElementById("saveNewPinsBtn").addEventListener("click", async () => {
+          if (!isCloudActive() || !isAdminUser()) return;
+          const newAdm = document.getElementById("newAdminPinInput").value.trim();
+          const newMem = document.getElementById("newMemberPinInput").value.trim();
+          if (!newAdm || !newMem) {
+            showToast("请输入新的管理员口令和班委口令");
+            return;
+          }
+          if (newAdm === newMem) {
+            showToast("管理员口令与班委口令不能相同");
+            return;
+          }
+          try {
+            await CloudClient.callRpc(cloudCfg.url, cloudCfg.anonKey, "rpc_update_pins", {
+              p_pin: cloudCfg.pin,
+              p_new_admin_pin: newAdm,
+              p_new_member_pin: newMem,
+              p_operator: getOperatorLabel()
+            });
+            cloudCfg.pin = newAdm;
+            saveCloudCfg();
+            document.getElementById("cloudPinInput").value = newAdm;
+            showToast("管理员与班委口令已更新！");
+          } catch (err) {
+            showToast("更新口令失败：" + err.message);
+          }
+        });
+
+        // 教学周校准
+        const quickWeekSel = document.getElementById("quickCurrentWeekSelect");
+        for (let w = 1; w <= 22; w++) {
+          const opt = document.createElement("option");
+          opt.value = String(w);
+          opt.textContent = `今天是第 ${w} 周`;
+          quickWeekSel.appendChild(opt);
+        }
+        quickWeekSel.addEventListener("change", () => {
+          const w = Number(quickWeekSel.value);
+          if (w >= 1) {
+            document.getElementById("termStartInput").value = computeTermStartFromTodayWeek(w);
+          }
+        });
+
+        document.getElementById("saveTermStartBtn").addEventListener("click", () => {
+          if (!isAdminUser()) {
+            showToast("云端模式下仅班长管理员可修改教学周基准");
+            return;
+          }
+          const val = document.getElementById("termStartInput").value;
+          if (!val) return;
+          state.termStartMonday = val;
+          saveState();
+          renderRollcallView();
+          showToast("教学周基准日期已更新");
+
+          enqueueAndRunCloudOp("rpc_update_config", () => ({
+            p_term_start_monday: state.termStartMonday,
+            p_students: null,
+            p_duty_roster: null,
+            p_operator: getOperatorLabel()
+          }));
+        });
+
+        // 保存班委排班
+        document.getElementById("saveDutyRosterBtn").addEventListener("click", () => {
+          if (!isAdminUser()) {
+            showToast("云端模式下仅班长管理员可修改排班");
+            return;
+          }
+          const nextRoster = { ...(state.dutyRoster || {}) };
+          document.querySelectorAll("[data-duty-course]").forEach((inp) => {
+            nextRoster[inp.dataset.dutyCourse] = inp.value.trim();
+          });
+          state.dutyRoster = nextRoster;
+          saveState();
+          renderRollcallView();
+          showToast("班委值班排班已保存");
+
+          enqueueAndRunCloudOp("rpc_update_config", () => ({
+            p_term_start_monday: null,
+            p_students: null,
+            p_duty_roster: state.dutyRoster,
+            p_operator: getOperatorLabel()
+          }));
+        });
+
+        // JSON 备份导入导出
+        document.getElementById("exportJsonBackupBtn").addEventListener("click", () => {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `测绘252_考勤数据备份_${formatDate(new Date())}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast("已导出 JSON 数据备份");
+        });
+
+        document.getElementById("importJsonInput").addEventListener("change", (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(reader.result);
+              if (!parsed || !Array.isArray(parsed.students) || !parsed.records) {
+                throw new Error("格式不正确");
+              }
+              state = {
+                version: 1,
+                termStartMonday: parsed.termStartMonday || "2026-08-31",
+                students: parsed.students,
+                schedule: Array.isArray(parsed.schedule) ? parsed.schedule : DEFAULT_SCHEDULE,
+                dutyRoster: parsed.dutyRoster || DEFAULT_DUTY_ROSTER,
+                records: parsed.records
+              };
+              saveState();
+              closeModal("settingsModal");
+              switchTab(activeTab);
+              showToast("备份数据已成功恢复！");
+            } catch (err) {
+              alert("导入失败：所选文件不是有效的考勤备份 JSON。");
+            }
+          };
+          reader.readAsText(file, "utf-8");
+          e.target.value = "";
+        });
+
+        document.getElementById("resetDefaultStudentsBtn").addEventListener("click", () => {
+          document.getElementById("bulkStudentsTextarea").value =
+            DEFAULT_STUDENTS.map((s) => `${s.id},${s.name}`).join("\n");
+        });
+
+        document.getElementById("saveStudentsListBtn").addEventListener("click", () => {
+          if (!isAdminUser()) {
+            showToast("云端模式下仅班长管理员可修改班级名单");
+            return;
+          }
+          const lines = document.getElementById("bulkStudentsTextarea").value
+            .split(/\r?\n/)
+            .map((l) => l.trim())
+            .filter(Boolean);
+          const next = [];
+          for (const line of lines) {
+            const parts = line.split(/[,，\t]+/);
+            if (parts.length >= 2) {
+              next.push({ id: parts[0].trim(), name: parts[1].trim() });
+            }
+          }
+          if (next.length === 0) {
+            showToast("名单格式有误，请按 学号,姓名 每行一位输入");
+            return;
+          }
+          state.students = next;
+          saveState();
+          document.getElementById("studentCountLabel").textContent = next.length;
+          renderRollcallView();
+          showToast(`已更新班级名单（共 ${next.length} 人）`);
+
+          enqueueAndRunCloudOp("rpc_update_config", () => ({
+            p_term_start_monday: null,
+            p_students: state.students,
+            p_duty_roster: null,
+            p_operator: getOperatorLabel()
+          }));
+        });
+
+        document.querySelectorAll("[data-close]").forEach((btn) => {
+          btn.addEventListener("click", () => closeModal(btn.dataset.close));
+        });
+        document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+          backdrop.addEventListener("click", (e) => {
+            if (e.target === backdrop) backdrop.classList.remove("open");
+          });
+        });
+
+        window.addEventListener("online", () => {
+          if (isCloudActive()) syncFromCloud(false);
+        });
+      }
+
+      function handleInviteHashOnStartup() {
+        const hash = window.location.hash || "";
+        const m = hash.match(/#cloud=([A-Za-z0-9\-_]+)/);
+        if (!m) return false;
+        try {
+          const decoded = InviteCodec.decode(m[1]);
+          if (decoded && decoded.url && decoded.anonKey) {
+            cloudCfg.mode = "cloud";
+            cloudCfg.url = decoded.url;
+            cloudCfg.anonKey = decoded.anonKey;
+            saveCloudCfg();
+            if (history && history.replaceState) {
+              history.replaceState(null, "", window.location.pathname + window.location.search);
+            }
+            return true;
+          }
+        } catch (err) {
+          console.error("解析邀请链接失败：", err);
+        }
+        return false;
+      }
+
+      // 启动初始化
+      bindEvents();
+      const gotInvite = handleInviteHashOnStartup();
+      updateHeaderBadges();
+      renderRollcallView();
+
+      if ((gotInvite || cloudCfg.mode === "cloud") && !cloudCfg.pin) {
+        openIdentityModal(true);
+      } else if (isCloudActive()) {
+        syncFromCloud(false);
+      }
+      startPolling();
+    })();
+  </script>
+</body>
+</html>
