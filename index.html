@@ -1670,8 +1670,7 @@
         { id: "wed-2", weekday: 3, bigSlot: "第二大节", time: "09:40-12:05", name: "工程力学C", teacher: "刘波", startWeek: 1, endWeek: 12, room: "信息馆518[媒297]", sections: ["03", "04", "05"] },
         { id: "thu-2", weekday: 4, bigSlot: "第二大节", time: "09:40-12:05", name: "线性代数A", teacher: "王欣", startWeek: 1, endWeek: 16, room: "博文馆407[媒214]", sections: ["03", "04", "05"] },
         { id: "fri-1", weekday: 5, bigSlot: "第一大节", time: "07:50-09:25", name: "国家安全教育", teacher: "张国瑞", startWeek: 4, endWeek: 5, room: "博文馆112[媒159]", sections: ["01", "02"] },
-        { id: "fri-2", weekday: 5, bigSlot: "第二大节", time: "09:40-12:05", name: "概率论与数理统计B", teacher: "沙秀艳", startWeek: 1, endWeek: 16, room: "博文馆405[媒159]", sections: ["03", "04", "05"] },
-        { id: "fri-3", weekday: 5, bigSlot: "第三大节", time: "13:40-15:15", name: "大学体育3(乒乓球)", teacher: "刘源", startWeek: 1, endWeek: 16, room: "体育场馆", sections: ["06", "07"] }
+        { id: "fri-2", weekday: 5, bigSlot: "第二大节", time: "09:40-12:05", name: "概率论与数理统计B", teacher: "沙秀艳", startWeek: 1, endWeek: 16, room: "博文馆405[媒159]", sections: ["03", "04", "05"] }
       ];
 
       const DEFAULT_DUTY_ROSTER = {
@@ -1685,8 +1684,7 @@
         "wed-2": "纪检委员",
         "thu-2": "班长",
         "fri-1": "团支书",
-        "fri-2": "纪检委员",
-        "fri-3": "纪检委员"
+        "fri-2": "纪检委员"
       };
 
       // ============================================================
@@ -2173,7 +2171,7 @@
                 version: 1,
                 termStartMonday: parsed.termStartMonday || "2026-08-31",
                 students: parsed.students,
-                schedule: parsed.schedule,
+                schedule: parsed.schedule.filter((c) => c.id !== "fri-3"),
                 dutyRoster: parsed.dutyRoster || JSON.parse(JSON.stringify(DEFAULT_DUTY_ROSTER)),
                 records: parsed.records || {},
                 snapshots: Array.isArray(parsed.snapshots) ? parsed.snapshots : []
@@ -2391,7 +2389,9 @@
 
         state.termStartMonday = cfg.term_start_monday || state.termStartMonday;
         if (Array.isArray(cfg.students) && cfg.students.length > 0) state.students = cfg.students;
-        if (Array.isArray(cfg.schedule) && cfg.schedule.length > 0) state.schedule = cfg.schedule;
+        if (Array.isArray(cfg.schedule) && cfg.schedule.length > 0) {
+          state.schedule = cfg.schedule.filter((c) => c.id !== "fri-3");
+        }
         if (cfg.duty_roster && typeof cfg.duty_roster === "object") state.dutyRoster = cfg.duty_roster;
 
         const entriesMap = {};
