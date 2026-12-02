@@ -1757,7 +1757,19 @@
           for (let r = 0; r < rows.length; r++) {
             const row = rows[r] || [];
             const rowNum = r + 1;
-            const ht = r === 0 ? ` ht="32" customHeight="1"` : ` ht="22" customHeight="1"`;
+            let needTallRow = false;
+            if (r > 0) {
+              for (let c = 0; c < row.length; c++) {
+                const cellObj = row[c];
+                const rawVal = (cellObj !== null && typeof cellObj === "object" && !Array.isArray(cellObj)) ? cellObj.v : cellObj;
+                if (typeof rawVal === "string" && (rawVal.includes("\n") || rawVal.length > 18)) {
+                  needTallRow = true;
+                  break;
+                }
+              }
+            }
+            const rowHeight = r === 0 ? 38 : (needTallRow ? 36 : 22);
+            const ht = ` ht="${rowHeight}" customHeight="1"`;
             let cellsXml = "";
             for (let c = 0; c < row.length; c++) {
               const cell = row[c];
@@ -3229,10 +3241,9 @@
 
         const studentStats = computeStudentStats(sortedRecords);
 
-        // Sheet 1: 考勤总览汇总
+        // Sheet 1: 考勤总览汇总（无序号列）
         const sheet1Rows = [
           [
-            { v: "序号", s: 1 },
             { v: "学号", s: 1 },
             { v: "姓名", s: 1 },
             { v: "统计课次", s: 1 },
@@ -3258,7 +3269,6 @@
 
           const rateStyle = r.rate >= 0.9 ? 2 : (r.rate >= 0.7 ? 3 : 4);
           sheet1Rows.push([
-            { v: r.seq, s: 9, t: "n" },
             { v: r.id, s: 9, t: "str" },
             { v: r.name, s: 9, t: "str" },
             { v: r.courseCount, s: 9, t: "n" },
@@ -3275,8 +3285,7 @@
 
         const totalRate = sumExp > 0 ? sumAtt / sumExp : 0;
         sheet1Rows.push([
-          { v: "合计", s: 7 },
-          { v: `共${studentStats.length}人`, s: 7 },
+          { v: `合计(共${studentStats.length}人)`, s: 7 },
           { v: "全班汇总", s: 7 },
           { v: sortedRecords.length, s: 7, t: "n" },
           { v: sumFull, s: 7, t: "n" },
@@ -3289,25 +3298,22 @@
           { v: `统计课次：${sortedRecords.length}次`, s: 7 }
         ]);
 
-        // Sheet 2: 逐日逐课矩阵表
+        // Sheet 2: 逐日逐课矩阵表（无序号列、表头不含考勤人）
         const matrixHeader = [
-          { v: "序号", s: 1 },
           { v: "学号", s: 1 },
           { v: "姓名", s: 1 }
         ];
-        const matrixWidths = [7, 15, 11];
+        const matrixWidths = [15, 11];
         for (const rec of sortedRecords) {
           const wdShort = WEEKDAY_SHORT[rec.weekday] || "";
-          const opText = rec.updatedBy ? ` · 考勤人:${rec.updatedBy}` : "";
-          const label = `${rec.date} ${wdShort}${opText}\n${rec.courseName}(${rec.sections.join(",")}节)`;
+          const label = `${rec.date} ${wdShort}\n${rec.courseName}(${rec.sections.join(",")}节)`;
           matrixHeader.push({ v: label, s: 1 });
-          matrixWidths.push(24);
+          matrixWidths.push(26);
         }
 
         const sheet2Rows = [matrixHeader];
-        state.students.forEach((stu, idx) => {
+        state.students.forEach((stu) => {
           const row = [
-            { v: idx + 1, s: 9, t: "n" },
             { v: stu.id, s: 9, t: "str" },
             { v: stu.name, s: 9, t: "str" }
           ];
@@ -3387,7 +3393,7 @@
           {
             name: "考勤总览汇总",
             rows: sheet1Rows,
-            colWidths: [7, 15, 11, 10, 10, 13, 11, 13, 13, 13, 12, 34]
+            colWidths: [15, 11, 10, 10, 13, 11, 13, 13, 13, 12, 34]
           },
           {
             name: "逐日逐课矩阵表",
